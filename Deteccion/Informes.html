@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RO-SGL | Generador de Informes Técnicos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="templates.js"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f1f5f9;
+    }
+    @media (max-width: 640px) {
+        input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="password"],
+        textarea, select {
+            font-size: 16px;
+        }
+    }
+    @media print {
+        @page { size: portrait; margin: 5mm; }
+        body { background-color: #fff; color: #000; }
+        .no-print { display: none !important; }
+    }
+</style>
+</head>
+<body class="p-3 md:p-6 text-slate-800">
+
+<div class="max-w-[1100px] mx-auto bg-white rounded-xl shadow-lg border border-slate-200">
+
+    <!-- BARRA SUPERIOR DE ACCIONES (estilo SGL Recepción) -->
+    <div class="no-print sticky top-0 z-20 rounded-t-xl bg-slate-900 text-white p-4 flex flex-col gap-3 border-b border-slate-800">
+        <div class="flex items-center gap-3 min-w-0">
+            <div id="headerIconWrap" class="bg-amber-500 text-slate-950 p-2.5 rounded-lg font-bold shrink-0 transition-colors">
+                <i id="headerIcon" class="fa-solid fa-file-shield text-xl"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="font-bold text-base md:text-lg leading-tight">Sistema de Gestión de Laboratorio (SGL)</h1>
+                <p class="text-xs text-slate-400 truncate">
+                    Informes Técnicos de Equipos Detectores de Gases | <span id="headerBadge" class="text-amber-400 font-mono font-semibold">IT DETECCION · CONFORME</span>
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnNuevo" class="bg-slate-700 hover:bg-slate-600 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium">
+                <i class="fa-solid fa-file-circle-plus"></i> Nuevo
+            </button>
+            <button type="button" id="btnGuardar" class="bg-amber-500 hover:bg-amber-400 text-xs text-slate-950 px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow disabled:opacity-60 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Guardar
+            </button>
+            <button type="button" id="btnBuscarInforme" class="bg-slate-700 hover:bg-slate-600 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <button type="button" id="btnBuscarRecepcion" class="bg-violet-600 hover:bg-violet-500 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium shadow">
+                <i class="fa-solid fa-database"></i> Buscar en Recepción
+            </button>
+            <button type="button" id="btnGenerar" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow disabled:bg-slate-500 disabled:opacity-60 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-file-excel"></i> Exportar Excel
+            </button>
+            <button type="button" id="btnPDF" class="bg-blue-600 hover:bg-blue-500 text-xs text-white px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow disabled:bg-slate-500 disabled:opacity-60 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+            </button>
+            <button type="button" id="btnImprimir" class="bg-slate-700 hover:bg-slate-600 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium disabled:opacity-60 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-print"></i> Imprimir
+            </button>
+            <button type="button" id="btnPlantilla" title="La plantilla oficial ya viene incluida; use esto solo para probar otra distinta en esta sesión" class="bg-slate-700 hover:bg-slate-600 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium ml-auto">
+                <i class="fa-solid fa-file-excel text-emerald-400"></i> Cambiar Plantilla
+            </button>
+            <input type="file" id="plantillaFile" accept=".xlsx" class="hidden">
+        </div>
+    </div>
+
+    <div class="p-3 md:p-6 space-y-5">
+
+        <!-- SELECTOR DE TIPO DE INFORME -->
+        <section class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blue-600"></i> Tipo de Informe
+                </h2>
+                <span class="text-[11px] text-slate-500">Selecciona si el equipo es conforme, no conforme o si es inspección interna</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="modeSelector">
+                <button type="button" data-mode="deteccion_conforme" class="mode-btn text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3">
+                    <div class="mt-0.5 text-lg"><i class="fa-solid fa-circle-check"></i></div>
+                    <div>
+                        <div class="font-bold text-sm">Detección · Conforme</div>
+                        <div class="text-[11px] opacity-80 mt-0.5">Equipo apto para calibración · 3 fotos</div>
+                    </div>
+                </button>
+                <button type="button" data-mode="deteccion_no_conforme" class="mode-btn text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3">
+                    <div class="mt-0.5 text-lg"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <div>
+                        <div class="font-bold text-sm">Detección · No Conforme</div>
+                        <div class="text-[11px] opacity-80 mt-0.5">Falla detectada / no apto · 3 fotos</div>
+                    </div>
+                </button>
+                <button type="button" data-mode="inspeccion_interna" class="mode-btn text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3">
+                    <div class="mt-0.5 text-lg"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                    <div>
+                        <div class="font-bold text-sm">Inspección Interna</div>
+                        <div class="text-[11px] opacity-80 mt-0.5">Formato RO-SGL-7.4-FT-06 · 5 fotos</div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <div id="status" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+            ✅ Listo. Selecciona el tipo de informe, completa los datos y pulsa “Generar Excel” o “Exportar PDF”.
+        </div>
+
+        <!-- MEJORA DE REDACCIÓN CON IA -->
+        <section class="bg-white border border-slate-200 rounded-lg p-4">
+            <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-200 pb-2 mb-3">
+                <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i> Mejora de Redacción con IA (opcional)
+            </h2>
+            <label for="geminiApiKey" class="block font-bold text-slate-700 mb-1 text-xs">API Key de Google Gemini</label>
+            <input type="password" id="geminiApiKey" placeholder="Pega aquí tu API Key de Gemini" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                Mejora la redacción de “Observaciones”, “Se Realizó” y “Se Recomienda” con lenguaje técnico alineado a ISO/IEC 17025 y los criterios de SENCAMER. Tu key se guarda solo en este navegador y las llamadas van directo a Google. Consíguela gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">Google AI Studio</a>.
+            </p>
+        </section>
+
+        <form id="techReportForm" class="space-y-5">
+
+            <!-- 1. IDENTIFICACIÓN -->
+            <section class="bg-white border border-slate-200 rounded-lg p-4">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-200 pb-2 mb-3">
+                    <i class="fa-solid fa-id-card text-blue-600"></i> 1. Identificación del Equipo y Cliente
+                </h2>
+
+                <!-- Selector de ítem cuando se carga una recepción con equipos -->
+                <div id="recepcionEquiposBar" class="hidden mb-3 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs text-emerald-900 font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span id="recepcionCargadaInfo">Recepción cargada</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[220px]">
+                        <label for="recepcionEquiposSelect" class="text-xs font-bold text-emerald-900 whitespace-nowrap">Equipo (Ítem):</label>
+                        <select id="recepcionEquiposSelect" class="w-full p-1.5 text-xs bg-white border border-emerald-300 rounded-lg font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                    <div>
+                        <label for="no_informe" class="block font-bold text-slate-700 mb-1 text-xs">No. Informe</label>
+                        <input type="text" id="no_informe" value="3394" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono font-semibold text-slate-900">
+                    </div>
+                    <div>
+                        <label for="fecha" class="block font-bold text-slate-700 mb-1 text-xs">Fecha del informe (automática)</label>
+                        <input type="date" id="fecha" readonly tabindex="-1" class="w-full p-2 border border-slate-300 rounded bg-slate-100 text-slate-600 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cliente" class="block font-bold text-slate-700 mb-1 text-xs">Cliente</label>
+                        <input type="text" id="cliente" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none font-semibold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-3">
+                    <div>
+                        <label for="equipo" class="block font-bold text-slate-700 mb-1 text-xs">Equipo</label>
+                        <input type="text" id="equipo" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="marca" class="block font-bold text-slate-700 mb-1 text-xs">Marca</label>
+                        <input type="text" id="marca" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="modelo" class="block font-bold text-slate-700 mb-1 text-xs">Modelo</label>
+                        <input type="text" id="modelo" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                        <label for="serial" class="block font-bold text-slate-700 mb-1 text-xs">Serial</label>
+                        <input type="text" id="serial" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="fecha_recepcion" class="block font-bold text-slate-700 mb-1 text-xs">Fecha de Recepción</label>
+                        <input type="date" id="fecha_recepcion" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="no_recepcion" class="block font-bold text-slate-700 mb-1 text-xs">No. de Recepción</label>
+                        <input type="text" id="no_recepcion" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono font-semibold">
+                    </div>
+                    <div>
+                        <label for="orden_servicio" class="block font-bold text-slate-700 mb-1 text-xs">No. Orden de Servicio</label>
+                        <input type="text" id="orden_servicio" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. DIAGNÓSTICO Y PRUEBAS FUNCIONALES -->
+            <section class="bg-white border border-slate-200 rounded-lg p-4">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-200 pb-2 mb-3">
+                    <i class="fa-solid fa-stethoscope text-blue-600"></i> 2. Diagnóstico y Pruebas Funcionales
+                </h2>
+                <div id="diagGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+
+                <div class="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <div class="font-bold text-slate-800 text-xs mb-2">CONDICIÓN FINAL DEL EQUIPO</div>
+                    <div id="aptoWrap" class="flex gap-2 max-w-md"></div>
+                </div>
+            </section>
+
+            <!-- 3. OBSERVACIONES Y RECOMENDACIONES -->
+            <section class="bg-white border border-slate-200 rounded-lg p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-3">
+                    <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-blue-600"></i> 3. Observaciones y Recomendaciones
+                    </h2>
+                    <button type="button" id="btnRestaurarTextos" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 border border-slate-200">
+                        <i class="fa-solid fa-rotate-left"></i> Restaurar textos predeterminados
+                    </button>
+                </div>
+
+                <!-- DICTADO POR VOZ → GENERACIÓN DE LOS 3 CAMPOS -->
+                <div class="mb-4 bg-blue-50/60 border border-blue-200 rounded-xl p-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-microphone text-blue-600"></i> Dictado Rápido de la Revisión (IA)
+                            </div>
+                            <p class="text-[11px] text-slate-600">Dicta con tu voz (o escribe) lo que observaste en la revisión y la IA redactará automáticamente <strong>Observaciones</strong>, <strong>Se Realizó</strong> y <strong>Se Recomienda</strong>.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnDictar" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-microphone"></i> <span>Dictar revisión</span>
+                            </button>
+                            <button type="button" id="btnLimpiarDictado" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs px-2.5 py-2 rounded-lg font-medium transition" title="Limpiar dictado">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="dictado_texto" rows="3" placeholder="Pulsa 'Dictar revisión' y habla, o escribe notas breves. Ej.: El equipo enciende bien, batería en buen estado, se probó en aire limpio y con gas patrón y el sensor de O2 no responde ni hace cero, se recomienda abrir para inspección interna y cambiar celda de O2." class="w-full p-2.5 text-sm bg-white border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                    <div class="flex flex-wrap items-center gap-2.5 mt-2.5">
+                        <button type="button" id="btnGenerarDesdeDictado" class="bg-slate-900 hover:bg-slate-800 text-white text-xs px-3.5 py-2 rounded-lg font-semibold transition flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Generar Observaciones, Se Realizó y Se Recomienda
+                        </button>
+                        <span id="dictado_status" class="text-xs font-semibold text-slate-600"></span>
+                    </div>
+                </div>
+
+                <div id="textosWrap" class="space-y-4"></div>
+                <p class="text-[11px] text-slate-500 mt-3">
+                    Los encabezados (OBSERVACIONES:, SE REALIZÓ:, SE RECOMIENDA:) y el método de calibración se aplican automáticamente en la plantilla. Usa una línea por ítem: <span class="font-mono">1- …, 2- …</span>
+                </p>
+            </section>
+
+            <!-- Valores ocultos conservados para plantilla Detección -->
+            <input type="hidden" id="metodo_calibracion" value="EL MÉTODO DE CALIBRACIÓN ADOPTADO CORRESPONDE AL PROCEDIMIENTO QU-012 PARA LA CALIBRACIÓN DE DETECTORES DE GAS DE UNO O MÁS COMPONENTES DEL CENTRO ESPAÑOL DE METROLOGÍA, EDICIÓN 1. ASÍ MISMO SE TOMA COMO REFERENCIA LA NORMA VENEZOLANA COVENIN 3631:2000 “GUÍA PARA LA EXPRESIÓN DE LA INCERTIDUMBRE DE LAS MEDICIONES”.">
+            <input type="hidden" id="nombre_metrologo" value="Técnico de Calibración">
+            <input type="hidden" id="nombre_supervisor" value="Supervisor de Laboratorio">
+        </form>
+
+        <!-- 4. FOTOGRAFÍAS -->
+        <section class="bg-white border border-slate-200 rounded-lg p-4">
+            <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-200 pb-2 mb-1">
+                <i class="fa-solid fa-camera text-blue-600"></i> 4. Fotografías del Equipo
+            </h2>
+            <p id="fotosHint" class="text-[11px] text-slate-500 mb-3"></p>
+            <div id="fotosWrap" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 5. NOMBRE DEL ARCHIVO DE SALIDA -->
+        <section class="bg-white border border-slate-200 rounded-lg p-4">
+            <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-200 pb-2 mb-3">
+                <i class="fa-solid fa-file-signature text-blue-600"></i> 5. Nombre del Archivo de Salida
+            </h2>
+            <label for="nombre_archivo" class="block font-bold text-slate-700 mb-1 text-xs">Nombre del archivo (sin extensión)</label>
+            <input type="text" id="nombre_archivo" value="" class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+            <p class="text-[11px] text-slate-500 mt-1.5">
+                Se autocompleta como <span class="font-mono">No.Informe Cliente REC No.Recepción</span> (ej. <span class="font-mono">3396 TEMI C.A REC 1419</span>). Deja de autorrellenarse en cuanto lo edites manualmente.
+            </p>
+        </section>
+
+    </div>
+</div>
+
+<!-- MODAL BUSCADOR DE INFORMES GUARDADOS (FIREBASE) -->
+<div id="modalBuscarInforme" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-4 pt-12 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl border border-slate-200 overflow-hidden">
+        <div class="flex items-center justify-between p-3.5 border-b border-slate-200 bg-slate-900 text-white">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-folder-open text-amber-400"></i> Informes Técnicos Guardados (Firebase)
+            </h3>
+            <button type="button" id="btnCerrarModalInforme" class="text-slate-300 hover:text-white px-2">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+        </div>
+        <div class="p-4 space-y-3">
+            <div class="flex gap-2">
+                <input type="text" id="modalBuscarInformeInput" placeholder="Buscar por No. Informe, Cliente, Serial o No. Recepción…" class="flex-1 p-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+                <button type="button" id="btnRefrescarInformes" title="Actualizar lista desde Firebase" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+                <button type="button" id="btnEjecutarBusquedaInforme" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                </button>
+            </div>
+            <div id="informesResumen" class="text-[11px] text-slate-500"></div>
+            <div id="resultadosInforme" class="max-h-80 overflow-y-auto space-y-1.5 text-xs">
+                <p class="text-slate-500 p-2">Cargando informes…</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL BUSCADOR DE RECEPCIONES (FIREBASE) -->
+<div id="modalBuscarRecepcion" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-4 pt-12 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl border border-slate-200 overflow-hidden">
+        <div class="flex items-center justify-between p-3.5 border-b border-slate-200 bg-slate-900 text-white">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-database text-amber-400"></i> Recepciones en Base de Datos
+            </h3>
+            <button type="button" id="btnCerrarModalRecepcion" class="text-slate-300 hover:text-white px-2">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+        </div>
+        <div class="p-4 space-y-3">
+            <div class="flex gap-2">
+                <input type="text" id="modalBuscarNro" placeholder="Buscar por Nro. Recepción (ej. LB-2026-1419) o Cliente…" class="flex-1 p-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+                <button type="button" id="btnEjecutarBusquedaRecepcion" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3.5 py-2 rounded-lg font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                </button>
+            </div>
+            <div id="resultadosRecepcion" class="max-h-80 overflow-y-auto space-y-1.5 text-xs">
+                <p class="text-slate-500 p-2">Cargando recepciones…</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ============================================================
+   1) CONFIGURACIÓN DE MODOS DE INFORME
+   ============================================================ */
+const MODES = {
+  deteccion_conforme: {
+    label: 'Detección · Conforme',
+    badge: 'IT DETECCION · CONFORME',
+    badgeClass: 'text-emerald-400',
+    iconBgClass: 'bg-emerald-500 text-slate-950',
+    iconClass: 'fa-solid fa-circle-check text-xl',
+    btnActiveClass: 'border-emerald-600 bg-emerald-50 text-emerald-900 shadow-sm',
+    templateKey: 'deteccion',
+    aptoDefault: 'si',
+    diagDefaults: {
+      encendido: 'conforme', baterias: 'conforme', pantalla: 'conforme',
+      sensores: 'conforme', alarma: 'conforme', carcasa: 'conforme',
+    },
+    texts: {
+      observaciones: '1- El equipo enciende de manera correcta y presenta lecturas dentro de los parámetros esperados durante la comprobación inicial en aire limpio.',
+      se_realizo: '1- Inspección visual de la carcasa, pantalla y botones. Resultado: Satisfactorio.\n2- Prueba de estado de la batería. Resultado: Satisfactorio.\n3- Ajuste de cero en aire fresco. Resultado: Satisfactorio \n4- Prueba de respuesta a gases de prueba en los sensores de H2S, CO, CH4 y O2 mediante cilindro patrón certificado. Resultado: Satisfactorio.',
+      se_recomienda: '1- Mantenimiento, ajusté y calibración, a fin de prever su óptimo funcionamiento.',
+    },
+  },
+  deteccion_no_conforme: {
+    label: 'Detección · No Conforme',
+    badge: 'IT DETECCION · NO CONFORME',
+    badgeClass: 'text-rose-400',
+    iconBgClass: 'bg-rose-500 text-white',
+    iconClass: 'fa-solid fa-circle-xmark text-xl',
+    btnActiveClass: 'border-rose-600 bg-rose-50 text-rose-900 shadow-sm',
+    templateKey: 'deteccion',
+    aptoDefault: 'no',
+    diagDefaults: {
+      encendido: 'conforme', baterias: 'conforme', pantalla: 'conforme',
+      sensores: 'no_conforme', alarma: 'conforme', carcasa: 'conforme',
+    },
+    texts: {
+      observaciones: '1-  El equipo enciende y opera con normalidad; sin embargo, genera una indicación de error de lectura y muestra alerta de fin de vida útil en la celda de detección de oxígeno O2.',
+      se_realizo: '1- Inspección visual de la carcasa, pantalla y botones. Resultado: Satisfactorio.\n2- Prueba de estado de la batería. Resultado: Satisfactorio.\n3- Ajuste de cero en aire fresco. Resultado: No Satisfactorio.\n4- Prueba de respuesta a gases de prueba en los sensores de H2S, CO, CH4 y O2 mediante cilindro patrón certificado. Resultado: No Satisfactorio Se identificó una falla operativa en la sensor de oxígeno O2, impidiendo la respuesta esperada en dicha magnitud.',
+      se_recomienda: '1-  Realizar la apertura e inspección técnica interna del equipo, previa autorización del cliente, para diagnosticar el estado del sensor de oxígeno.\n2- Remplazo del sensor de O2\n3- El equipo es apto para la calibración parcial de los canales funcionales, pero no podra ser utilizado para el ingreso o monitoreo en espacios confinados.',
+    },
+  },
+  inspeccion_interna: {
+    label: 'Inspección Interna',
+    badge: 'RO-SGL-7.4-FT-06',
+    badgeClass: 'text-amber-400',
+    iconBgClass: 'bg-amber-500 text-slate-950',
+    iconClass: 'fa-solid fa-magnifying-glass-chart text-xl',
+    btnActiveClass: 'border-amber-500 bg-amber-50 text-amber-950 shadow-sm',
+    templateKey: 'inspeccion',
+    aptoDefault: 'si',
+    diagDefaults: {
+      encendido: 'conforme', baterias: 'conforme', pantalla: 'conforme',
+      sensores: 'conforme', alarma: 'conforme', carcasa: 'conforme',
+    },
+    texts: {
+      observaciones: '',
+      se_realizo: '',
+      se_recomienda: '',
+    },
+  },
+};
+
+const SHEET_NAME = 'IT DETECCION';
+const DIAG_ITEMS = [
+  ['encendido', 'Encendido', 14],
+  ['baterias', 'Baterías / Alimentación', 16],
+  ['pantalla', 'Pantalla / Display', 18],
+  ['sensores', 'Sensor(es)', 20],
+  ['alarma', 'Alarma', 22],
+  ['carcasa', 'Carcasa', 24],
+];
+const APTO_ROW = 28;
+const TEXT_FIELDS = [
+  ['observaciones', 'OBSERVACIONES:', 'A31', 24.75, 'Observaciones'],
+  ['se_realizo', 'SE REALIZÓ:', 'A32', 58, 'Se Realizó'],
+  ['se_recomienda', 'SE RECOMIENDA:', 'A33', 44, 'Se Recomienda'],
+];
+
+const PHOTO_SLOTS = {
+  deteccion: [
+    { key: 'frontal', label: 'Imagen Frontal' },
+    { key: 'trasera', label: 'Imagen Trasera' },
+    { key: 'campana', label: 'Imagen en Campana' },
+  ],
+  inspeccion: [
+    { key: 'f1', row: 12, col: 0, label: 'Foto 1 · superior izquierda' },
+    { key: 'f2', row: 12, col: 4, label: 'Foto 2 · superior centro' },
+    { key: 'f3', row: 19, col: 0, label: 'Foto 3 · inferior izquierda' },
+    { key: 'f4', row: 19, col: 4, label: 'Foto 4 · inferior centro' },
+    { key: 'f5', row: 12, col: 7, label: 'Foto 5 · lateral derecha (vertical)' },
+  ],
+};
+
+const $ = id => document.getElementById(id);
+let currentMode = 'deteccion_conforme';
+let customTemplateBuffer = null;
+let customTemplateName = null;
+const fotosElegidas = { deteccion: {}, inspeccion: {} };
+const textoEditadoManual = { observaciones: false, se_realizo: false, se_recomienda: false };
+
+/* ============================================================
+   2) CONSTRUCCIÓN DE CONTROLES DINÁMICOS
+   ============================================================ */
+function segmentado(name, opciones, marcado) {
+  return opciones.map(([val, txt, on]) => `
+    <label class="flex-1 text-center cursor-pointer">
+      <input type="radio" name="${name}" value="${val}" class="peer sr-only" ${val === marcado ? 'checked' : ''}>
+      <span class="block py-2 px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 transition peer-checked:${on} peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500">${txt}</span>
+    </label>`).join('');
+}
+
+const OK_CLS = 'bg-emerald-600';
+const KO_CLS = 'bg-red-600';
+
+$('diagGrid').innerHTML = DIAG_ITEMS.map(([id, lbl]) => `
+  <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50/60">
+    <div class="text-xs font-bold text-slate-700 mb-2">${lbl}</div>
+    <div class="flex gap-2">${segmentado('diag_' + id, [['conforme', 'Conforme', OK_CLS], ['no_conforme', 'No Conforme', KO_CLS]], 'conforme')}</div>
+  </div>`).join('');
+
+$('aptoWrap').innerHTML = segmentado('apto_calibracion', [
+  ['si', 'Apto para Calibración', OK_CLS],
+  ['no', 'No Apto para Calibración', KO_CLS],
+], 'si');
+
+$('textosWrap').innerHTML = TEXT_FIELDS.map(([id, , , , lbl]) => `
+  <div>
+    <label for="${id}" class="block font-bold text-slate-700 mb-1 text-xs">${lbl}</label>
+    <textarea id="${id}" rows="4" placeholder="1- " class="w-full p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+    <div class="flex items-center gap-2 flex-wrap mt-2">
+      <button type="button" data-ia="${id}" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-2.5 py-1.5 rounded font-medium transition flex items-center gap-1.5">
+        <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i> Mejorar redacción (IA)
+      </button>
+      <button type="button" data-undo="${id}" style="display:none" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-2.5 py-1.5 rounded font-medium transition items-center gap-1.5">
+        <i class="fa-solid fa-rotate-left"></i> Deshacer
+      </button>
+      <span id="iast_${id}" class="text-xs font-semibold"></span>
+    </div>
+  </div>`).join('');
+
+TEXT_FIELDS.forEach(([id]) => {
+  $(id).addEventListener('input', () => {
+    textoEditadoManual[id] = true;
+  });
+});
+
+function renderFotosSection(templateKey) {
+  const slots = PHOTO_SLOTS[templateKey];
+  $('fotosHint').textContent = templateKey === 'inspeccion'
+    ? 'Cada foto se recorta al tamaño de su recuadro en la plantilla. Si no cambias una foto, se conserva la que trae la plantilla.'
+    : 'Reemplaza cada foto conservando exactamente la posición y el tamaño del ancla original en la plantilla.';
+
+  $('fotosWrap').innerHTML = slots.map(slot => {
+    const fileActual = fotosElegidas[templateKey][slot.key];
+    return `
+      <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/40">
+        <div class="block font-bold text-slate-700 mb-2 text-xs">${slot.label}</div>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" data-foto="${slot.key}" data-cam="1" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium">
+            <i class="fa-solid fa-camera"></i> Tomar Foto
+          </button>
+          <button type="button" data-foto="${slot.key}" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium">
+            <i class="fa-solid fa-image"></i> Subir Archivo
+          </button>
+          <button type="button" data-clear-foto="${slot.key}" class="${fileActual ? '' : 'hidden'} bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs px-2.5 py-2 rounded-lg transition font-medium" title="Quitar foto">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        <img id="prev_${slot.key}" class="${fileActual ? '' : 'hidden'} max-h-48 w-auto max-w-full rounded-lg border border-slate-300 mt-2" alt="">
+        <div id="st_${slot.key}" class="text-[11px] mt-1 ${fileActual ? 'text-emerald-600 font-semibold' : 'text-slate-500'}">${fileActual ? `✅ ${fileActual.name} (se aplicará al generar)` : ''}</div>
+      </div>`;
+  }).join('');
+
+  slots.forEach(slot => {
+    const f = fotosElegidas[templateKey][slot.key];
+    if (f) $('prev_' + slot.key).src = URL.createObjectURL(f);
+  });
+
+  $('fotosWrap').querySelectorAll('[data-foto]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      if (btn.dataset.cam) inp.setAttribute('capture', 'environment');
+      inp.onchange = () => {
+        const f = inp.files[0];
+        if (!f) return;
+        const k = btn.dataset.foto;
+        fotosElegidas[templateKey][k] = f;
+        $('prev_' + k).src = URL.createObjectURL(f);
+        $('prev_' + k).classList.remove('hidden');
+        $('st_' + k).textContent = `✅ ${f.name} (se aplicará al generar)`;
+        $('st_' + k).className = 'text-[11px] mt-1 text-emerald-600 font-semibold';
+        const clr = $('fotosWrap').querySelector(`[data-clear-foto="${k}"]`);
+        if (clr) clr.classList.remove('hidden');
+      };
+      inp.click();
+    });
+  });
+
+  $('fotosWrap').querySelectorAll('[data-clear-foto]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.clearFoto;
+      delete fotosElegidas[templateKey][k];
+      $('prev_' + k).src = '';
+      $('prev_' + k).classList.add('hidden');
+      $('st_' + k).textContent = '';
+      btn.classList.add('hidden');
+    });
+  });
+}
+
+/* ============================================================
+   3) CAMBIO DE MODO (CONFORME / NO CONFORME / INSPECCIÓN INTERNA)
+   ============================================================ */
+function aplicarTextosModo(modeKey, forzar = false) {
+  const cfg = MODES[modeKey];
+  TEXT_FIELDS.forEach(([id]) => {
+    if (forzar || !textoEditadoManual[id]) {
+      $(id).value = cfg.texts[id] || '';
+      if (forzar) textoEditadoManual[id] = false;
+    }
+  });
+}
+
+function setMode(modeKey, { aplicarTextos = true, forzarTextos = false } = {}) {
+  const prevTemplate = MODES[currentMode]?.templateKey;
+  currentMode = modeKey;
+  const cfg = MODES[modeKey];
+
+  // Botones del selector
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    const isSelected = btn.dataset.mode === modeKey;
+    btn.className = `mode-btn text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${
+      isSelected ? cfg.btnActiveClass : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+    }`;
+  });
+
+  // Encabezado
+  $('headerIconWrap').className = `${cfg.iconBgClass} p-2.5 rounded-lg font-bold transition-colors`;
+  $('headerIcon').className = cfg.iconClass;
+  $('headerBadge').textContent = customTemplateName ? `${cfg.badge} (${customTemplateName})` : cfg.badge;
+  $('headerBadge').className = `${cfg.badgeClass} font-mono font-semibold`;
+
+  // Diagnóstico y condición final por defecto del modo
+  Object.entries(cfg.diagDefaults).forEach(([k, val]) => {
+    const radio = document.querySelector(`input[name="diag_${k}"][value="${val}"]`);
+    if (radio) radio.checked = true;
+  });
+  const aptoRadio = document.querySelector(`input[name="apto_calibracion"][value="${cfg.aptoDefault}"]`);
+  if (aptoRadio) aptoRadio.checked = true;
+
+  // Textos predeterminados
+  if (aplicarTextos) {
+    aplicarTextosModo(modeKey, forzarTextos);
+  }
+
+  // Fotos (si cambia el tipo de plantilla o en el arranque)
+  if (prevTemplate !== cfg.templateKey || !$('fotosWrap').innerHTML) {
+    renderFotosSection(cfg.templateKey);
+  }
+}
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setMode(btn.dataset.mode, { aplicarTextos: true, forzarTextos: false });
+    setStatus(`Modo seleccionado: ${MODES[btn.dataset.mode].label}.`, 'ok');
+  });
+});
+
+$('btnRestaurarTextos').addEventListener('click', () => {
+  aplicarTextosModo(currentMode, true);
+  setStatus(`Textos predeterminados restaurados para "${MODES[currentMode].label}".`, 'ok');
+});
+
+/* ============================================================
+   4) FECHA, CORRELATIVO Y NOMBRE DE ARCHIVO
+   ============================================================ */
+function setStatus(msg, tipo = 'info') {
+  const statusEl = $('status');
+  statusEl.textContent = msg;
+  const estilos = {
+    ok: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+    err: 'text-red-700 bg-red-50 border-red-200',
+    info: 'text-slate-600 bg-slate-50 border-slate-200',
+  };
+  statusEl.className = `text-xs font-semibold rounded-lg px-3 py-2 border ${estilos[tipo] || estilos.info}`;
+}
+
+function refrescarFecha() {
+  const t = new Date();
+  $('fecha').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+refrescarFecha();
+setInterval(refrescarFecha, 30000);
+document.addEventListener('visibilitychange', refrescarFecha);
+
+const NO_INFORME_STORAGE_KEY = 'informeTecnico_ultimoNoInforme';
+try {
+  const guardado = localStorage.getItem(NO_INFORME_STORAGE_KEY);
+  if (guardado) $('no_informe').value = guardado;
+} catch (e) {}
+
+const sanear = n => String(n || '').trim().replace(/[\\/:*?"<>|,]/g, ' ').replace(/\s+/g, ' ').replace(/^-+|-+$/g, '').slice(0, 150);
+let nombreArchivoManual = false;
+
+function autoNombre() {
+  if (nombreArchivoManual) return;
+  const rec = $('no_recepcion').value.trim();
+  const num = (rec.match(/(\d+)\s*$/) || [, rec])[1];
+  const auto = sanear([$('no_informe').value.trim(), $('cliente').value.trim(), 'REC', num].filter(Boolean).join(' '));
+  if (auto) $('nombre_archivo').value = auto;
+}
+$('nombre_archivo').addEventListener('input', () => { nombreArchivoManual = true; });
+['no_informe', 'cliente', 'no_recepcion'].forEach(id => $(id).addEventListener('input', autoNombre));
+autoNombre();
+
+function siguienteCorrelativo(v) {
+  const m = String(v).match(/(\d+)\s*$/);
+  return m ? v.slice(0, m.index) + String(Number(m[1]) + 1).padStart(m[1].length, '0') : v;
+}
+
+function avanzarCorrelativo(noInformeActual) {
+  const sig = siguienteCorrelativo(noInformeActual);
+  try { localStorage.setItem(NO_INFORME_STORAGE_KEY, sig); } catch (e) {}
+  $('no_informe').value = sig;
+  nombreArchivoManual = false;
+  autoNombre();
+}
+
+/* ============================================================
+   5) PLANTILLA PERSONALIZADA OPCIONAL
+   ============================================================ */
+$('btnPlantilla').addEventListener('click', () => {
+  $('plantillaFile').value = '';
+  $('plantillaFile').click();
+});
+
+$('plantillaFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf);
+    if (!wb.getWorksheet(SHEET_NAME)) {
+      throw new Error(`No se encontró la hoja "${SHEET_NAME}" en el archivo seleccionado.`);
+    }
+    customTemplateBuffer = buf;
+    customTemplateName = file.name;
+    $('headerBadge').textContent = `${MODES[currentMode].badge} (${file.name})`;
+    setStatus(`✅ Plantilla personalizada cargada: ${file.name}`, 'ok');
+  } catch (err) {
+    console.error(err);
+    setStatus(`❌ Error al cargar la plantilla: ${err.message}`, 'err');
+  }
+});
+
+/* ============================================================
+   6) LECTURA, RELLENO DE EXCEL Y FOTOS
+   ============================================================ */
+function base64ABuffer(base64) {
+  const bin = atob(base64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8.buffer;
+}
+
+function leerFormulario() {
+  refrescarFecha();
+  const radio = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+  const data = {
+    no_informe: $('no_informe').value.trim(),
+    fecha: $('fecha').value,
+    cliente: $('cliente').value.trim(),
+    equipo: $('equipo').value.trim(),
+    marca: $('marca').value.trim(),
+    modelo: $('modelo').value.trim(),
+    serial: $('serial').value.trim(),
+    fecha_recepcion: $('fecha_recepcion').value,
+    no_recepcion: $('no_recepcion').value.trim(),
+    orden_servicio: $('orden_servicio').value.trim(),
+    observaciones: $('observaciones').value.trim(),
+    se_realizo: $('se_realizo').value.trim(),
+    se_recomienda: $('se_recomienda').value.trim(),
+    metodo_calibracion: $('metodo_calibracion').value,
+    nombre_metrologo: $('nombre_metrologo').value,
+    nombre_supervisor: $('nombre_supervisor').value,
+    apto_calibracion: radio('apto_calibracion'),
+  };
+  DIAG_ITEMS.forEach(([id]) => {
+    data['diag_' + id] = radio('diag_' + id);
+  });
+  return data;
+}
+
+function setTitledText(ws, addr, title, body, altoMin, ajustarAltura) {
+  const celda = ws.getCell(addr);
+  celda.value = {
+    richText: [
+      { font: { name: 'Arial', size: 8, bold: true }, text: `${title}\n` },
+      { font: { name: 'Arial', size: 8, bold: false }, text: body || '' },
+    ],
+  };
+  if (ajustarAltura) {
+    const lineas = 1 + (body || '').split('\n').reduce((n, p) => n + Math.max(1, Math.ceil(p.length / 130)), 0);
+    ws.getRow(celda.row).height = Math.max(altoMin, lineas * 11 + 3);
+  }
+}
+
+function fillDiagRow(ws, rowNum, isConforme) {
+  ws.getCell(`L${rowNum}`).value = isConforme ? 'X' : null;
+  ws.getCell(`O${rowNum}`).value = isConforme ? null : 'X';
+}
+
+function rellenarHoja(ws, d, templateKey) {
+  ws.getCell('G6').value = d.no_informe;
+  if (d.fecha) {
+    const [y, m, dia] = d.fecha.split('-').map(Number);
+    ws.getCell('L6').value = dia;
+    ws.getCell('N6').value = m;
+    ws.getCell('P6').value = y;
+  }
+  ws.getCell('C7').value = d.cliente;
+  ws.getCell('C8').value = d.equipo;
+  ws.getCell('C9').value = d.marca;
+  ws.getCell('H9').value = d.modelo;
+  ws.getCell('L9').value = d.serial;
+  if (d.fecha_recepcion) {
+    const [y, m, dia] = d.fecha_recepcion.split('-').map(Number);
+    ws.getCell('F10').value = new Date(Date.UTC(y, m - 1, dia));
+  }
+  ws.getCell('L10').value = d.no_recepcion;
+  ws.getCell('I11').value = (templateKey === 'inspeccion' && /^\d+$/.test(d.orden_servicio))
+    ? Number(d.orden_servicio)
+    : d.orden_servicio;
+
+  TEXT_FIELDS.forEach(([id, titulo, celda, altoMin]) => {
+    setTitledText(ws, celda, titulo, d[id], altoMin, templateKey === 'inspeccion');
+  });
+
+  if (templateKey === 'deteccion') {
+    ws.getCell('A36').value = d.metodo_calibracion;
+    ws.getCell('A37').value = d.nombre_metrologo;
+    ws.getCell('I37').value = d.nombre_supervisor;
+  }
+
+  DIAG_ITEMS.forEach(([id, , rowNum]) => {
+    fillDiagRow(ws, rowNum, d['diag_' + id] === 'conforme');
+  });
+  fillDiagRow(ws, APTO_ROW, d.apto_calibracion === 'si');
+}
+
+function extensionFromFile(file) {
+  const mime = file.type;
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/jpeg' || mime === 'image/jpg') return 'jpeg';
+  if (mime === 'image/gif') return 'gif';
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (ext === 'jpg') return 'jpeg';
+  return ['png', 'jpeg', 'gif'].includes(ext) ? ext : 'png';
+}
+
+function ratioRecuadro(ws, rg) {
+  if (!rg.br) return rg.ext ? rg.ext.width / rg.ext.height : 1;
+  const ancho = c => (ws.getColumn(c + 1).width || 8.43) * 7 + 5;
+  const alto = r => (ws.getRow(r + 1).height || 15) * 4 / 3;
+  let w = (rg.br.nativeColOff - rg.tl.nativeColOff) / 9525;
+  let h = (rg.br.nativeRowOff - rg.tl.nativeRowOff) / 9525;
+  for (let c = rg.tl.nativeCol; c < rg.br.nativeCol; c++) w += ancho(c);
+  for (let r = rg.tl.nativeRow; r < rg.br.nativeRow; r++) h += alto(r);
+  return w > 0 && h > 0 ? w / h : 1;
+}
+
+async function recortar(file, ratio) {
+  const bmp = await createImageBitmap(file);
+  let sw = bmp.width, sh = bmp.height, sx = 0, sy = 0;
+  if (sw / sh > ratio) {
+    const nw = sh * ratio;
+    sx = (sw - nw) / 2;
+    sw = nw;
+  } else {
+    const nh = sw / ratio;
+    sy = (sh - nh) / 2;
+    sh = nh;
+  }
+  const W = Math.min(1000, Math.round(sw));
+  const H = Math.round(W / ratio);
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  cv.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, W, H);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88));
+  return blob.arrayBuffer();
+}
+
+async function aplicarFotos(wb, ws, templateKey) {
+  const seleccionadas = fotosElegidas[templateKey];
+  if (templateKey === 'deteccion') {
+    const banda = ws.getImages()
+      .filter(img => img.range.tl.row >= 11 && img.range.tl.row <= 13)
+      .sort((a, b) => a.range.tl.col - b.range.tl.col);
+    const orden = ['frontal', 'trasera', 'campana'];
+    for (let idx = 0; idx < orden.length; idx++) {
+      const key = orden[idx];
+      const file = seleccionadas[key];
+      if (!file) continue;
+      const target = banda[idx];
+      if (!target) throw new Error(`No se encontró la posición de la imagen "${key}" en la plantilla.`);
+      const buffer = await file.arrayBuffer();
+      const newImageId = wb.addImage({ buffer, extension: extensionFromFile(file) });
+      ws._media = ws._media.filter(m => m.imageId !== target.imageId);
+      ws.addImage(newImageId, target.range);
+    }
+  } else {
+    for (const slot of PHOTO_SLOTS.inspeccion) {
+      const file = seleccionadas[slot.key];
+      if (!file) continue;
+      const destino = ws.getImages().find(i => i.range.tl.nativeRow === slot.row && i.range.tl.nativeCol === slot.col);
+      if (!destino) throw new Error(`No se encontró el recuadro de "${slot.label}" en la plantilla.`);
+      const buffer = await recortar(file, ratioRecuadro(ws, destino.range));
+      const id = wb.addImage({ buffer, extension: 'jpeg' });
+      ws._media = ws._media.filter(m => m !== destino);
+      ws.addImage(id, destino.range);
+    }
+  }
+}
+
+async function construirLibro(d) {
+  const templateKey = MODES[currentMode].templateKey;
+  const b64 = templateKey === 'inspeccion' ? window.PLANTILLA_INSPECCION_BASE64 : window.PLANTILLA_DETECCION_BASE64;
+  if (!customTemplateBuffer && !b64) {
+    throw new Error('No se cargó templates.js con las plantillas oficiales.');
+  }
+  const buffer = customTemplateBuffer ? customTemplateBuffer.slice(0) : base64ABuffer(b64);
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(buffer);
+  const ws = wb.getWorksheet(SHEET_NAME);
+  if (!ws) throw new Error(`No se encontró la hoja "${SHEET_NAME}" en la plantilla.`);
+  rellenarHoja(ws, d, templateKey);
+  await aplicarFotos(wb, ws, templateKey);
+  return { wb, ws };
+}
+
+/* ============================================================
+   7) EXPORTACIÓN A EXCEL Y PDF (CLON VISUAL WYSIWYG)
+   ============================================================ */
+function validar(d) {
+  const req = [['no_informe', 'No. Informe'], ['cliente', 'Cliente'], ['equipo', 'Equipo']];
+  const falta = req.find(([id]) => !d[id]);
+  if (!falta) return true;
+  setStatus(`⚠️ Completa el campo "${falta[1]}" antes de exportar.`, 'err');
+  $(falta[0]).focus();
+  return false;
+}
+
+function getNombreBase(d) {
+  const clean = sanear($('nombre_archivo').value);
+  const fallback = MODES[currentMode].templateKey === 'inspeccion'
+    ? `Inspeccion_Interna_${d.no_informe || 'sin_numero'}`
+    : `Informe_Tecnico_${d.no_informe || 'sin_numero'}`;
+  return (clean || fallback).replace(/\.(xlsx|pdf)$/i, '');
+}
+
+function descargar(blob, nombre) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+const TEMA = ['FFFFFF', '000000', 'E7E6E6', '44546A', '4472C4', 'ED7D31', 'A5A5A5', 'FFC000', '5B9BD5', '70AD47'];
+function colorCss(o, relleno = false) {
+  const vacio = relleno ? null : '#000000';
+  if (!o) return vacio;
+  if (o.argb) return '#' + o.argb.slice(2);
+  if (o.theme !== undefined) {
+    const t = o.tint || 0;
+    const base = [0, 2, 4].map(i => parseInt((TEMA[o.theme] || '000000').substr(i, 2), 16));
+    return '#' + base.map(v => Math.max(0, Math.min(255, Math.round(t < 0 ? v * (1 + t) : v + (255 - v) * t))).toString(16).padStart(2, '0')).join('');
+  }
+  if (o.indexed === 64) return vacio;
+  if (o.indexed === 65) return '#ffffff';
+  return vacio;
+}
+
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function textoCelda(c) {
+  const v = c.value;
+  if (v instanceof Date) {
+    return [v.getUTCDate(), v.getUTCMonth() + 1, v.getUTCFullYear()]
+      .map((n, i) => i < 2 ? String(n).padStart(2, '0') : n).join('/');
+  }
+  if (v && v.richText) {
+    return v.richText.map(r => `<span style="font-weight:${r.font && r.font.bold ? 'bold' : 'normal'}">${esc(r.text)}</span>`).join('');
+  }
+  return esc(c.text);
+}
+
+function rangoImpresion(ws) {
+  try {
+    const a = ws.pageSetup && ws.pageSetup.printArea;
+    if (a) {
+      const c = ws.getCell(a.split('!').pop().split(':').pop().replace(/\$/g, ''));
+      if (c.row && c.col) return { filas: c.row, columnas: c.col };
+    }
+  } catch (e) {}
+  return { filas: 39, columnas: 16 };
+}
+
+async function libroACanvas(ws, wb) {
+  const { filas, columnas } = rangoImpresion(ws);
+  const anchos = [];
+  for (let c = 1; c <= columnas; c++) anchos.push(Math.round((ws.getColumn(c).width || 8.43) * 7 + 5));
+  const ancla = {}, cubierta = {};
+  (ws.model.merges || []).forEach(rg => {
+    const [a, b] = rg.split(':'), ca = ws.getCell(a), cb = ws.getCell(b);
+    if (ca.row > filas || ca.col > columnas) return;
+    const rf = Math.min(cb.row, filas), cf = Math.min(cb.col, columnas);
+    ancla[`${ca.row}:${ca.col}`] = { fs: rf - ca.row + 1, cs: cf - ca.col + 1 };
+    for (let r = ca.row; r <= rf; r++) {
+      for (let c = ca.col; c <= cf; c++) {
+        if (r !== ca.row || c !== ca.col) cubierta[`${r}:${c}`] = 1;
+      }
+    }
+  });
+  const borde = (bd, l) => {
+    const b = bd[l];
+    if (!b || !b.style) return 'none';
+    return `${b.style === 'thick' || b.style === 'medium' ? 2 : 1}px ${b.style === 'dashed' || b.style === 'dotted' ? b.style : 'solid'} ${colorCss(b.color)}`;
+  };
+  let html = `<table style="border-collapse:collapse;table-layout:fixed;width:${anchos.reduce((a, b) => a + b, 0)}px;background:#fff"><colgroup>${anchos.map(w => `<col style="width:${w}px">`).join('')}</colgroup>`;
+  for (let r = 1; r <= filas; r++) {
+    const fila = ws.getRow(r);
+    html += `<tr style="height:${fila.height || 15}pt">`;
+    for (let c = 1; c <= columnas; c++) {
+      if (cubierta[`${r}:${c}`]) continue;
+      const cel = fila.getCell(c), sp = ancla[`${r}:${c}`], f = cel.font || {}, al = cel.alignment || {}, bd = cel.border || {}, rl = cel.fill || {};
+      const fondo = rl.type === 'pattern' && rl.pattern === 'solid' ? colorCss(rl.fgColor, true) : null;
+      const st = [
+        `border-top:${borde(bd, 'top')}`, `border-right:${borde(bd, 'right')}`,
+        `border-bottom:${borde(bd, 'bottom')}`, `border-left:${borde(bd, 'left')}`,
+        `font-family:${f.name || 'Arial'},sans-serif`, `font-size:${f.size || 10}pt`,
+        `font-weight:${f.bold ? 'bold' : 'normal'}`, `font-style:${f.italic ? 'italic' : 'normal'}`,
+        `color:${colorCss(f.color)}`,
+        `text-align:${al.horizontal === 'centerContinuous' ? 'center' : (al.horizontal || 'left')}`,
+        `vertical-align:${{ top: 'top', bottom: 'bottom' }[al.vertical] || 'middle'}`,
+        `white-space:${al.wrapText ? 'pre-wrap' : 'pre'}`,
+        'overflow:hidden', 'padding:0 2px', 'line-height:1.15',
+        fondo ? `background-color:${fondo}` : '',
+      ].filter(Boolean).join(';');
+      html += `<td${sp ? ` rowspan="${sp.fs}" colspan="${sp.cs}"` : ''} style="${st}">${textoCelda(cel)}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</table>';
+
+  const cont = document.createElement('div');
+  cont.style.cssText = 'position:absolute;left:-99999px;top:0;background:#fff';
+  const wrap = document.createElement('div');
+  wrap.style.position = 'relative';
+  wrap.innerHTML = html;
+  cont.appendChild(wrap);
+  document.body.appendChild(cont);
+  const urls = [], tabla = wrap.firstChild;
+  try {
+    const x = (c, off) => anchos.slice(0, c).reduce((a, b) => a + b, 0) + (off || 0) / 9525;
+    const y = (r, off) => (r < tabla.rows.length ? tabla.rows[r].offsetTop : tabla.offsetHeight) + (off || 0) / 9525;
+    ws.getImages().forEach(img => {
+      const rg = img.range, m = wb.getImage(img.imageId);
+      if (!m) return;
+      const colStart = rg.tl.nativeCol ?? Math.floor(rg.tl.col);
+      const rowStart = rg.tl.nativeRow ?? Math.floor(rg.tl.row);
+      const l = x(colStart, rg.tl.nativeColOff);
+      const t = y(rowStart, rg.tl.nativeRowOff);
+      let w, h;
+      if (rg.br) {
+        const colEnd = rg.br.nativeCol ?? Math.floor(rg.br.col);
+        const rowEnd = rg.br.nativeRow ?? Math.floor(rg.br.row);
+        w = x(colEnd, rg.br.nativeColOff) - l;
+        h = y(rowEnd, rg.br.nativeRowOff) - t;
+      } else if (rg.ext) {
+        w = rg.ext.width;
+        h = rg.ext.height;
+      } else return;
+      const url = URL.createObjectURL(new Blob([m.buffer], { type: 'image/' + m.extension }));
+      urls.push(url);
+      const el = document.createElement('img');
+      el.src = url;
+      el.style.cssText = `position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px`;
+      wrap.appendChild(el);
+    });
+    await Promise.all([...wrap.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    return await html2canvas(cont, { scale: 2, backgroundColor: '#ffffff' });
+  } finally {
+    urls.forEach(u => URL.revokeObjectURL(u));
+    cont.remove();
+  }
+}
+
+async function crearPdfDoc(d) {
+  const { wb, ws } = await construirLibro(d);
+  const canvas = await libroACanvas(ws, wb);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const m = 5, pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
+  const escPdf = Math.min((pw - 2 * m) / (canvas.width / 2), (ph - 2 * m) / (canvas.height / 2));
+  const w = (canvas.width / 2) * escPdf, h = (canvas.height / 2) * escPdf;
+  pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (pw - w) / 2, m, w, h);
+  return pdf;
+}
+
+async function exportar(tipo) {
+  const d = leerFormulario();
+  if (!validar(d)) return;
+  const botones = [$('btnGenerar'), $('btnPDF'), $('btnImprimir')];
+  try {
+    botones.forEach(b => (b.disabled = true));
+    setStatus(
+      tipo === 'print' ? 'Preparando impresión…' :
+      tipo === 'pdf' ? 'Generando PDF (clon visual de la plantilla)…' :
+      'Generando archivo Excel…',
+      'info'
+    );
+    let nombre;
+    if (tipo === 'pdf' || tipo === 'print') {
+      const pdf = await crearPdfDoc(d);
+      if (tipo === 'print') {
+        const url = URL.createObjectURL(pdf.output('blob'));
+        const f = document.createElement('iframe');
+        f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+        f.onload = () => {
+          try { f.contentWindow.focus(); f.contentWindow.print(); }
+          catch (e) { window.open(url, '_blank'); }
+        };
+        f.src = url;
+        document.body.appendChild(f);
+        setTimeout(() => { URL.revokeObjectURL(url); f.remove(); }, 5 * 60 * 1000);
+        setStatus('✅ Documento enviado a impresión.', 'ok');
+        return;
+      }
+      nombre = getNombreBase(d) + '.pdf';
+      pdf.save(nombre);
+    } else {
+      const { wb } = await construirLibro(d);
+      const buffer = await wb.xlsx.writeBuffer();
+      nombre = getNombreBase(d) + '.xlsx';
+      descargar(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nombre);
+    }
+    setStatus(`✅ Archivo generado y descargado: ${nombre}`, 'ok');
+    avanzarCorrelativo(d.no_informe);
+  } catch (err) {
+    console.error(err);
+    setStatus(`❌ Error: ${err.message}`, 'err');
+  } finally {
+    botones.forEach(b => (b.disabled = false));
+  }
+}
+
+$('btnGenerar').addEventListener('click', () => exportar('xlsx'));
+$('btnPDF').addEventListener('click', () => exportar('pdf'));
+$('btnImprimir').addEventListener('click', () => exportar('print'));
+
+/* ============================================================
+   8) MEJORA DE REDACCIÓN CON IA (Google Gemini)
+   ============================================================ */
+const GEMINI_API_KEY_STORAGE = 'informeTecnico_geminiApiKey';
+const GEMINI_MODEL = 'gemini-flash-latest';
+const claveInput = $('geminiApiKey');
+try {
+  claveInput.value = localStorage.getItem(GEMINI_API_KEY_STORAGE) || localStorage.getItem('inspeccionInterna_geminiApiKey') || '';
+} catch (e) {}
+claveInput.addEventListener('input', () => {
+  try { localStorage.setItem(GEMINI_API_KEY_STORAGE, claveInput.value.trim()); } catch (e) {}
+});
+
+const CONTEXTO_IA = {
+  observaciones: 'Observaciones: hallazgos detectados durante la inspección/diagnóstico del equipo',
+  se_realizo: 'Se Realizó: actividades y pruebas ejecutadas durante la inspección/calibración del equipo y su resultado',
+  se_recomienda: 'Se Recomienda: recomendaciones técnicas dirigidas al cliente sobre el equipo tras la inspección/diagnóstico',
+};
+
+function buildPromptIA(ctx, texto) {
+  const tipo = currentMode === 'inspeccion_interna' ? 'inspección interna' : 'calibración / detección';
+  return `Eres un redactor técnico especializado en informes de laboratorios de calibración, con dominio de la norma ISO/IEC 17025 y de los criterios técnicos aplicados por SENCAMER (Servicio Autónomo Nacional de Normalización, Calidad, Metrología y Reglamentos Técnicos, Venezuela).
+
+Tu única tarea es mejorar la REDACCIÓN del siguiente texto, que corresponde a la sección "${ctx}" de un informe técnico de ${tipo}. Debes:
+- Usar lenguaje técnico, objetivo, claro, formal e impersonal, propio de un informe de un laboratorio acreditado.
+- Conservar exactamente la numeración de ítems si el texto la tiene (1-, 2-, 3-, etc.): no agregues, elimines ni reordenes ítems.
+- Corregir ortografía, gramática, puntuación y coherencia.
+- Cuando aplique y sea coherente con el contenido original, ajustar la terminología a la usada en ISO/IEC 17025 y SENCAMER (conforme/no conforme, trazabilidad metrológica, incertidumbre de medición, patrón de referencia certificado, condiciones ambientales, procedimiento, criterio de aceptación). No fuerces términos que no correspondan.
+- NO inventes resultados, valores numéricos, normas específicas, causas técnicas ni conclusiones que no estén en el texto original.
+- NO agregues comentarios, explicaciones, encabezados, viñetas nuevas ni comillas.
+- Responde ÚNICAMENTE con el texto final mejorado, en texto plano, en español.
+
+Texto original:
+"""
+${texto}
+"""`;
+}
+
+function estadoIA(id, msg, color) {
+  const s = $('iast_' + id);
+  s.textContent = msg;
+  s.className = `text-xs font-semibold text-${color}-600`;
+}
+
+async function mejorarRedaccion(id) {
+  const key = claveInput.value.trim();
+  const area = $(id);
+  const original = area.value.trim();
+  if (!key) return estadoIA(id, '⚠️ Ingresa tu API Key de Gemini arriba primero.', 'red');
+  if (!original) return estadoIA(id, '⚠️ El campo está vacío.', 'red');
+  estadoIA(id, '✨ Mejorando redacción…', 'blue');
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: buildPromptIA(CONTEXTO_IA[id], original) }] }],
+        generationConfig: { temperature: 0.3 },
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`La API de Gemini respondió con error ${res.status}. ${(await res.text().catch(() => '')).slice(0, 200)}`);
+    }
+    const data = await res.json();
+    const mejorado = ((data.candidates && data.candidates[0] && data.candidates[0].content.parts) || [])
+      .map(p => p.text || '').join('').trim();
+    if (!mejorado) throw new Error('La IA no devolvió texto. Intenta nuevamente.');
+    area.dataset.antesIA = original;
+    area.value = mejorado;
+    textoEditadoManual[id] = true;
+    document.querySelector(`[data-undo="${id}"]`).style.display = 'inline-flex';
+    estadoIA(id, '✅ Redacción mejorada. Revisa el texto antes de exportar.', 'emerald');
+  } catch (err) {
+    console.error(err);
+    estadoIA(id, `❌ ${err.message}`, 'red');
+  }
+}
+
+document.querySelectorAll('[data-ia]').forEach(b => b.addEventListener('click', () => mejorarRedaccion(b.dataset.ia)));
+document.querySelectorAll('[data-undo]').forEach(b => b.addEventListener('click', () => {
+  const area = $(b.dataset.undo);
+  if (area.dataset.antesIA === undefined) return;
+  area.value = area.dataset.antesIA;
+  delete area.dataset.antesIA;
+  b.style.display = 'none';
+  estadoIA(b.dataset.undo, 'Se restauró el texto original.', 'slate');
+}));
+
+/* ============================================================
+   8.1) DICTADO POR VOZ + GENERACIÓN ESTRUCTURADA CON IA
+   ============================================================ */
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const btnDictar = $('btnDictar');
+const btnLimpiarDictado = $('btnLimpiarDictado');
+const btnGenerarDictado = $('btnGenerarDesdeDictado');
+const dictadoInput = $('dictado_texto');
+const dictadoStatus = $('dictado_status');
+
+let recognition = null;
+let dictando = false;
+let textoFinalAcumulado = '';
+
+function setDictadoStatus(msg, color = 'slate') {
+  dictadoStatus.textContent = msg;
+  dictadoStatus.className = `text-xs font-semibold text-${color}-600`;
+}
+
+function actualizarBotonDictado(activo) {
+  dictando = activo;
+  if (activo) {
+    btnDictar.className = 'bg-rose-600 hover:bg-rose-500 text-white text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center gap-1.5 shadow-sm animate-pulse';
+    btnDictar.innerHTML = '<i class="fa-solid fa-stop"></i> <span>Detener dictado</span>';
+  } else {
+    btnDictar.className = 'bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center gap-1.5 shadow-sm';
+    btnDictar.innerHTML = '<i class="fa-solid fa-microphone"></i> <span>Dictar revisión</span>';
+  }
+}
+
+if (!SpeechRecognition) {
+  btnDictar.disabled = true;
+  btnDictar.classList.add('opacity-50', 'cursor-not-allowed');
+  btnDictar.title = 'Tu navegador no soporta dictado por voz. Puedes escribir tus notas directamente.';
+  setDictadoStatus('Dictado por voz no disponible en este navegador (usa Chrome/Edge o escribe tus notas arriba).', 'slate');
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'es-VE';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    actualizarBotonDictado(true);
+    const actual = dictadoInput.value.trim();
+    textoFinalAcumulado = actual ? actual + ' ' : '';
+    setDictadoStatus('🎙️ Escuchando… habla con claridad y pulsa "Detener dictado" al terminar.', 'rose');
+  };
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcripcion = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        textoFinalAcumulado += transcripcion.trim() + ' ';
+      } else {
+        interim += transcripcion;
+      }
+    }
+    dictadoInput.value = (textoFinalAcumulado + interim).trim();
+  };
+
+  recognition.onerror = (event) => {
+    const errores = {
+      'not-allowed': 'Permiso de micrófono denegado. Habilítalo en el navegador.',
+      'no-speech': 'No se detectó voz. Intenta hablar más cerca del micrófono.',
+      'audio-capture': 'No se encontró ningún micrófono disponible.',
+      'network': 'Error de red con el servicio de reconocimiento de voz.',
+    };
+    setDictadoStatus(`⚠️ ${errores[event.error] || 'Error de dictado: ' + event.error}`, 'red');
+    actualizarBotonDictado(false);
+  };
+
+  recognition.onend = () => {
+    if (dictando) {
+      actualizarBotonDictado(false);
+      if (dictadoInput.value.trim()) {
+        setDictadoStatus('✅ Dictado finalizado. Pulsa "Generar Observaciones, Se Realizó y Se Recomienda".', 'emerald');
+      }
+    }
+  };
+
+  btnDictar.addEventListener('click', () => {
+    if (dictando) {
+      recognition.stop();
+    } else {
+      try {
+        recognition.start();
+      } catch (e) {
+        setDictadoStatus('⚠️ No se pudo iniciar el micrófono. Verifica los permisos.', 'red');
+      }
+    }
+  });
+}
+
+btnLimpiarDictado.addEventListener('click', () => {
+  if (dictando && recognition) recognition.stop();
+  dictadoInput.value = '';
+  textoFinalAcumulado = '';
+  setDictadoStatus('', 'slate');
+});
+
+function buildPromptDesdeDictado(notas) {
+  const d = leerFormulario();
+  const resumenDiag = DIAG_ITEMS
+    .map(([id, lbl]) => `${lbl}: ${d['diag_' + id] === 'conforme' ? 'Conforme' : 'No Conforme'}`)
+    .join(', ');
+  const condicion = d.apto_calibracion === 'si' ? 'Apto para Calibración' : 'No Apto para Calibración';
+
+  return `Eres un redactor técnico especializado en informes de laboratorios de calibración y metrología, con dominio de la norma ISO/IEC 17025 y de los criterios de SENCAMER (Venezuela).
+
+A partir de las siguientes NOTAS DICTADAS de la revisión técnica de un equipo, debes redactar el contenido de las tres secciones del informe:
+1. "observaciones": hallazgos detectados durante la inspección/diagnóstico inicial del equipo.
+2. "se_realizo": actividades, verificaciones y pruebas ejecutadas durante la revisión y su resultado.
+3. "se_recomienda": recomendaciones técnicas dirigidas al cliente sobre el equipo.
+
+Contexto del formulario:
+- Tipo de informe: ${MODES[currentMode].label}
+- Equipo: ${d.equipo || 'No especificado'} (${d.marca || ''} ${d.modelo || ''})
+- Diagnóstico marcado: ${resumenDiag}
+- Condición final: ${condicion}
+
+Reglas estrictas:
+- Usa lenguaje técnico, objetivo, formal e impersonal en español.
+- Numera cada ítem en cada sección usando el formato "1- ...", "2- ...", etc. (cada ítem separado por salto de línea "\\n").
+- NO incluyas los títulos "OBSERVACIONES:", "SE REALIZÓ:" ni "SE RECOMIENDA:" dentro del texto, porque la plantilla ya los agrega automáticamente.
+- NO inventes valores numéricos, normas específicas ni fallas que no se desprendan de las notas dictadas o del diagnóstico marcado.
+- Devuelve ÚNICAMENTE un objeto JSON válido con exactamente estas tres claves de tipo string: "observaciones", "se_realizo", "se_recomienda".
+
+Notas dictadas por el técnico:
+"""
+${notas}
+"""`;
+}
+
+async function generarDesdeDictado() {
+  if (dictando && recognition) recognition.stop();
+  const key = claveInput.value.trim();
+  const notas = dictadoInput.value.trim();
+  if (!key) {
+    setDictadoStatus('⚠️ Ingresa tu API Key de Google Gemini arriba primero.', 'red');
+    claveInput.focus();
+    return;
+  }
+  if (!notas) {
+    setDictadoStatus('⚠️ Dicta o escribe primero las observaciones de la revisión.', 'red');
+    dictadoInput.focus();
+    return;
+  }
+
+  btnGenerarDictado.disabled = true;
+  setDictadoStatus('✨ Analizando dictado y generando los 3 campos…', 'blue');
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: buildPromptDesdeDictado(notas) }] }],
+        generationConfig: {
+          temperature: 0.25,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`La API de Gemini respondió con error ${res.status}. ${(await res.text().catch(() => '')).slice(0, 200)}`);
+    }
+    const data = await res.json();
+    const raw = ((data.candidates && data.candidates[0] && data.candidates[0].content.parts) || [])
+      .map(p => p.text || '').join('').trim();
+    if (!raw) throw new Error('La IA no devolvió respuesta.');
+
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+
+    ['observaciones', 'se_realizo', 'se_recomienda'].forEach(id => {
+      if (typeof parsed[id] === 'string') {
+        const area = $(id);
+        area.dataset.antesIA = area.value;
+        area.value = parsed[id].trim();
+        textoEditadoManual[id] = true;
+        const undoBtn = document.querySelector(`[data-undo="${id}"]`);
+        if (undoBtn) undoBtn.style.display = 'inline-flex';
+        estadoIA(id, '✅ Generado desde el dictado.', 'emerald');
+      }
+    });
+
+    setDictadoStatus('✅ Campos generados correctamente. Revisa los textos antes de exportar.', 'emerald');
+  } catch (err) {
+    console.error(err);
+    setDictadoStatus(`❌ ${err.message}`, 'red');
+  } finally {
+    btnGenerarDictado.disabled = false;
+  }
+}
+
+btnGenerarDictado.addEventListener('click', generarDesdeDictado);
+
+/* ============================================================
+   8.2) CARGA DE RECEPCIONES DESDE BASE DE DATOS (FIREBASE)
+   ============================================================ */
+const FIREBASE_DB_URL = 'https://laboratorio-64b0f-default-rtdb.firebaseio.com';
+const FIREBASE_NODO = 'recepciones';
+const FIREBASE_NODO_INFORMES = 'informes_tecnicos';
+const TIPO_EQUIPO_MAP = {
+  M: 'Detector Multigas',
+  U: 'Detector Monogas',
+  F: 'Detector de Gas Fijo',
+  O: 'Detector de Gases',
+};
+
+let recepcionItemsActuales = [];
+let recepcionDatosActuales = null;
+let informeCargado = null;
+
+function claveRecepcion(nro) {
+  return String(nro || '').trim().toUpperCase().replace(/[.$#\[\]\/\s]+/g, '_');
+}
+
+async function fbRequest(ruta, opcionesOParams = '') {
+  const opts = typeof opcionesOParams === 'string'
+    ? { params: opcionesOParams }
+    : (opcionesOParams || {});
+  const { metodo = 'GET', cuerpo = null, params = '' } = opts;
+  const fetchOpts = { method: metodo };
+  if (cuerpo !== null) {
+    fetchOpts.headers = { 'Content-Type': 'application/json' };
+    fetchOpts.body = JSON.stringify(cuerpo);
+  }
+  const res = await fetch(`${FIREBASE_DB_URL}/${ruta}.json${params}`, fetchOpts);
+  if (!res.ok) {
+    let msg = '';
+    try { msg = (await res.json()).error || ''; } catch (e) {}
+    if (res.status === 401 || res.status === 403) {
+      throw new Error('Firebase rechazó el acceso (' + (msg || res.status) + '). Revise las reglas de la base de datos.');
+    }
+    throw new Error(msg || `Error HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+function normalizarItemsRecepcion(itemsRaw) {
+  const lista = Array.isArray(itemsRaw) ? itemsRaw : Object.values(itemsRaw || {});
+  return lista.filter(Boolean).map((it, idx) => ({
+    item: it.item || idx + 1,
+    serial: it.serial || '',
+    marca: it.marca || '',
+    modelo: it.modelo || '',
+    tipo: it.tipo || 'M',
+  }));
+}
+
+function aplicarItemRecepcion(idx) {
+  const it = recepcionItemsActuales[idx];
+  if (!it) return;
+  $('equipo').value = TIPO_EQUIPO_MAP[it.tipo] || 'Detector de Gases';
+  $('marca').value = it.marca || '';
+  $('modelo').value = it.modelo || '';
+  $('serial').value = it.serial || '';
+}
+
+function aplicarRecepcionAlFormulario(d, clave) {
+  recepcionDatosActuales = d;
+  $('cliente').value = d.cliente || '';
+  $('fecha_recepcion').value = d.fechaRecepcion || '';
+  $('no_recepcion').value = d.nroRecepcion || clave || '';
+  $('orden_servicio').value = d.ordenServicio || '';
+
+  recepcionItemsActuales = normalizarItemsRecepcion(d.itemsData);
+  const bar = $('recepcionEquiposBar');
+  const sel = $('recepcionEquiposSelect');
+
+  if (recepcionItemsActuales.length > 0) {
+    sel.innerHTML = recepcionItemsActuales.map((it, idx) => {
+      const desc = [
+        `Ítem ${it.item}`,
+        it.marca,
+        it.modelo,
+        it.serial ? `S/N: ${it.serial}` : '',
+      ].filter(Boolean).join(' · ');
+      return `<option value="${idx}">${esc(desc)}</option>`;
+    }).join('');
+    $('recepcionCargadaInfo').textContent = `Recepción ${d.nroRecepcion || clave} (${recepcionItemsActuales.length} equipo${recepcionItemsActuales.length > 1 ? 's' : ''})`;
+    bar.classList.remove('hidden');
+    aplicarItemRecepcion(0);
+  } else {
+    bar.classList.add('hidden');
+    sel.innerHTML = '';
+  }
+
+  autoNombre();
+  setStatus(`✅ Datos cargados desde recepción ${d.nroRecepcion || clave} (${d.cliente || 'Sin cliente'}).`, 'ok');
+}
+
+$('recepcionEquiposSelect').addEventListener('change', (e) => {
+  aplicarItemRecepcion(Number(e.target.value));
+});
+
+function abrirModalRecepcion() {
+  $('modalBuscarRecepcion').classList.remove('hidden');
+  $('modalBuscarNro').value = '';
+  $('modalBuscarNro').focus();
+  ejecutarBusquedaRecepcion();
+}
+
+function cerrarModalRecepcion() {
+  $('modalBuscarRecepcion').classList.add('hidden');
+}
+
+async function ejecutarBusquedaRecepcion() {
+  const cont = $('resultadosRecepcion');
+  const rawTerm = $('modalBuscarNro').value.trim();
+  const terminoKey = claveRecepcion(rawTerm);
+  cont.innerHTML = '<p class="text-slate-500 p-2"><i class="fa-solid fa-spinner fa-spin"></i> Consultando base de datos…</p>';
+
+  const enc = s => encodeURIComponent(s);
+  const pareceCodigo = /^[A-Z]{1,6}[-_]?\d/i.test(rawTerm);
+  let params = `?orderBy=${enc('"$key"')}`;
+  params += (terminoKey && pareceCodigo)
+    ? `&startAt=${enc(JSON.stringify(terminoKey))}&endAt=${enc(JSON.stringify(terminoKey + '\uf8ff'))}&limitToFirst=30`
+    : '&limitToLast=30';
+
+  try {
+    const datos = await fbRequest(FIREBASE_NODO, params);
+    let claves = Object.keys(datos || {}).sort().reverse();
+    if (rawTerm && !pareceCodigo) {
+      const q = rawTerm.toLowerCase();
+      claves = claves.filter(k => {
+        const d = datos[k] || {};
+        return String(d.nroRecepcion || k).toLowerCase().includes(q)
+          || String(d.cliente || '').toLowerCase().includes(q);
+      });
+    }
+
+    cont.innerHTML = '';
+    if (!claves.length) {
+      cont.innerHTML = '<p class="text-slate-500 p-2">No se encontraron recepciones con ese criterio.</p>';
+      return;
+    }
+
+    claves.forEach(clave => {
+      const d = datos[clave] || {};
+      const items = normalizarItemsRecepcion(d.itemsData);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w-full text-left p-2.5 border border-slate-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition block';
+
+      const l1 = document.createElement('div');
+      l1.className = 'font-mono font-bold text-slate-800 flex items-center justify-between';
+      l1.innerHTML = `<span>${esc(d.nroRecepcion || clave)}</span><span class="text-[11px] font-sans font-semibold text-blue-600">${items.length} equipo(s)</span>`;
+
+      const l2 = document.createElement('div');
+      l2.className = 'text-slate-600 mt-0.5';
+      l2.textContent = [d.cliente || 'Sin cliente', d.fechaRecepcion || '', d.ordenServicio ? `OS: ${d.ordenServicio}` : '']
+        .filter(Boolean).join(' · ');
+
+      b.append(l1, l2);
+      b.addEventListener('click', () => aplicarRecepcionAlFormulario(d, clave) || cerrarModalRecepcion());
+      cont.appendChild(b);
+    });
+  } catch (err) {
+    console.error(err);
+    cont.innerHTML = `<p class="text-red-600 p-2">Error al consultar Firebase: ${esc(err.message)}</p>`;
+  }
+}
+
+$('btnBuscarRecepcion').addEventListener('click', abrirModalRecepcion);
+$('btnCerrarModalRecepcion').addEventListener('click', cerrarModalRecepcion);
+$('btnEjecutarBusquedaRecepcion').addEventListener('click', ejecutarBusquedaRecepcion);
+$('modalBuscarNro').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    ejecutarBusquedaRecepcion();
+  }
+});
+
+/* ============================================================
+   8.3) NUEVO / GUARDAR / BUSCAR INFORMES EN FIREBASE
+   ============================================================ */
+function nuevoInforme() {
+  if (!confirm('¿Deseas limpiar el formulario para crear un nuevo informe?')) return;
+  ['cliente', 'equipo', 'marca', 'modelo', 'serial', 'fecha_recepcion', 'no_recepcion', 'orden_servicio', 'dictado_texto'].forEach(id => {
+    const el = $(id);
+    if (el) el.value = '';
+  });
+  $('recepcionEquiposBar').classList.add('hidden');
+  $('recepcionEquiposSelect').innerHTML = '';
+  recepcionItemsActuales = [];
+  recepcionDatosActuales = null;
+  fotosElegidas.deteccion = {};
+  fotosElegidas.inspeccion = {};
+  renderFotosSection(MODES[currentMode].templateKey);
+  informeCargado = null;
+  nombreArchivoManual = false;
+  refrescarFecha();
+  setMode(currentMode, { aplicarTextos: true, forzarTextos: true });
+  sincronizarCorrelativoInformes();
+  autoNombre();
+  setStatus('Formulario limpiado. Listo para un nuevo informe.', 'info');
+}
+
+async function guardarInforme() {
+  const d = leerFormulario();
+  if (!validar(d)) return;
+  const clave = claveRecepcion(d.no_informe);
+  if (!clave) {
+    setStatus('⚠️ Escribe el No. de Informe antes de guardar.', 'err');
+    $('no_informe').focus();
+    return;
+  }
+
+  const btn = $('btnGuardar');
+  const htmlOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando…';
+
+  try {
+    const existente = await fbRequest(`${FIREBASE_NODO_INFORMES}/${clave}`);
+    if (existente && clave !== informeCargado && !confirm(`Ya existe un informe guardado con el número ${d.no_informe}.\n¿Deseas sobrescribirlo?`)) {
+      return;
+    }
+
+    const diagnosticos = {};
+    DIAG_ITEMS.forEach(([id]) => {
+      diagnosticos[id] = d['diag_' + id];
+    });
+
+    const payload = {
+      mode: currentMode,
+      no_informe: d.no_informe,
+      fecha: d.fecha,
+      cliente: d.cliente,
+      equipo: d.equipo,
+      marca: d.marca,
+      modelo: d.modelo,
+      serial: d.serial,
+      fecha_recepcion: d.fecha_recepcion,
+      no_recepcion: d.no_recepcion,
+      orden_servicio: d.orden_servicio,
+      diagnosticos,
+      apto_calibracion: d.apto_calibracion,
+      observaciones: d.observaciones,
+      se_realizo: d.se_realizo,
+      se_recomienda: d.se_recomienda,
+      dictado_texto: $('dictado_texto').value.trim(),
+      nombre_archivo: $('nombre_archivo').value.trim(),
+      guardadoEn: new Date().toISOString(),
+    };
+
+    await fbRequest(`${FIREBASE_NODO_INFORMES}/${clave}`, { metodo: 'PUT', cuerpo: payload });
+    informeCargado = clave;
+    informesCache = null;
+    try { localStorage.setItem(NO_INFORME_STORAGE_KEY, siguienteCorrelativo(d.no_informe)); } catch (e) {}
+    setStatus(`✅ Informe ${d.no_informe} guardado correctamente en Firebase.`, 'ok');
+  } catch (err) {
+    console.error(err);
+    setStatus(`❌ No se pudo guardar en Firebase: ${err.message}`, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = htmlOriginal;
+  }
+}
+
+function aplicarInformeCargado(d, clave) {
+  if (d.mode && MODES[d.mode]) {
+    setMode(d.mode, { aplicarTextos: false, forzarTextos: false });
+  }
+  $('no_informe').value = d.no_informe || clave || '';
+  if (d.fecha) $('fecha').value = d.fecha;
+  $('cliente').value = d.cliente || '';
+  $('equipo').value = d.equipo || '';
+  $('marca').value = d.marca || '';
+  $('modelo').value = d.modelo || '';
+  $('serial').value = d.serial || '';
+  $('fecha_recepcion').value = d.fecha_recepcion || '';
+  $('no_recepcion').value = d.no_recepcion || '';
+  $('orden_servicio').value = d.orden_servicio || '';
+
+  if (d.diagnosticos) {
+    DIAG_ITEMS.forEach(([id]) => {
+      const val = d.diagnosticos[id];
+      const r = val && document.querySelector(`input[name="diag_${id}"][value="${val}"]`);
+      if (r) r.checked = true;
+    });
+  }
+  if (d.apto_calibracion) {
+    const r = document.querySelector(`input[name="apto_calibracion"][value="${d.apto_calibracion}"]`);
+    if (r) r.checked = true;
+  }
+
+  ['observaciones', 'se_realizo', 'se_recomienda'].forEach(id => {
+    $(id).value = d[id] || '';
+    textoEditadoManual[id] = true;
+  });
+  $('dictado_texto').value = d.dictado_texto || '';
+
+  if (d.nombre_archivo) {
+    $('nombre_archivo').value = d.nombre_archivo;
+    nombreArchivoManual = true;
+  } else {
+    nombreArchivoManual = false;
+    autoNombre();
+  }
+
+  informeCargado = clave;
+  cerrarModalInforme();
+  setStatus(`✅ Informe ${d.no_informe || clave} cargado desde Firebase.`, 'ok');
+}
+
+let informesCache = null;
+let informesDebounceTimer = null;
+const MAX_RESULTADOS_DOM = 60;
+
+function abrirModalInforme() {
+  $('modalBuscarInforme').classList.remove('hidden');
+  $('modalBuscarInformeInput').value = '';
+  $('modalBuscarInformeInput').focus();
+  ejecutarBusquedaInforme(false);
+}
+
+function cerrarModalInforme() {
+  $('modalBuscarInforme').classList.add('hidden');
+}
+
+function renderResultadosInformes(lista) {
+  const cont = $('resultadosInforme');
+  const resumen = $('informesResumen');
+  cont.innerHTML = '';
+
+  if (!lista.length) {
+    resumen.textContent = `0 resultados (de ${informesCache ? informesCache.length : 0} informes en caché)`;
+    cont.innerHTML = '<p class="text-slate-500 p-2">No se encontraron informes guardados.</p>';
+    return;
+  }
+
+  const visibles = lista.slice(0, MAX_RESULTADOS_DOM);
+  resumen.textContent = lista.length > MAX_RESULTADOS_DOM
+    ? `Mostrando los primeros ${MAX_RESULTADOS_DOM} de ${lista.length} informes coincidentes (escribe para filtrar mejor).`
+    : `${lista.length} informe(s) encontrado(s).`;
+
+  const frag = document.createDocumentFragment();
+  visibles.forEach(({ clave, d }) => {
+    const modoLbl = MODES[d.mode]?.label || 'Informe';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'w-full text-left p-2.5 border border-slate-200 rounded-lg hover:bg-blue-50 hover:border-blue-300 transition block';
+
+    const l1 = document.createElement('div');
+    l1.className = 'font-mono font-bold text-slate-800 flex items-center justify-between gap-2';
+    l1.innerHTML = `<span>Informe #${esc(d.no_informe || clave)}</span><span class="text-[11px] font-sans font-semibold text-blue-600">${esc(modoLbl)}</span>`;
+
+    const l2 = document.createElement('div');
+    l2.className = 'text-slate-600 mt-0.5';
+    l2.textContent = [d.cliente || 'Sin cliente', d.no_recepcion ? `REC: ${d.no_recepcion}` : '', d.equipo || '', d.serial ? `S/N: ${d.serial}` : '']
+      .filter(Boolean).join(' · ');
+
+    b.append(l1, l2);
+    b.addEventListener('click', () => aplicarInformeCargado(d, clave));
+    frag.appendChild(b);
+  });
+  cont.appendChild(frag);
+}
+
+function filtrarInformesEnMemoria() {
+  if (!informesCache) return;
+  const rawTerm = $('modalBuscarInformeInput').value.trim().toLowerCase();
+  if (!rawTerm) {
+    renderResultadosInformes(informesCache);
+    return;
+  }
+  const tokens = rawTerm.split(/\s+/).filter(Boolean);
+  const filtrados = informesCache.filter(item =>
+    tokens.every(t => item.search.includes(t))
+  );
+  renderResultadosInformes(filtrados);
+}
+
+async function ejecutarBusquedaInforme(forzarRecarga = false) {
+  const cont = $('resultadosInforme');
+  const resumen = $('informesResumen');
+
+  if (informesCache && !forzarRecarga) {
+    filtrarInformesEnMemoria();
+    return;
+  }
+
+  resumen.textContent = 'Consultando hasta los últimos 1000 informes…';
+  cont.innerHTML = '<p class="text-slate-500 p-2"><i class="fa-solid fa-spinner fa-spin"></i> Cargando informes desde Firebase…</p>';
+
+  try {
+    const datos = await fbRequest(FIREBASE_NODO_INFORMES, `?orderBy=${encodeURIComponent('"$key"')}&limitToLast=1000`);
+    informesCache = Object.keys(datos || {})
+      .sort((a, b) => {
+        const na = parseInt(a, 10), nb = parseInt(b, 10);
+        if (Number.isFinite(na) && Number.isFinite(nb)) return nb - na;
+        return b.localeCompare(a);
+      })
+      .map(clave => {
+        const d = datos[clave] || {};
+        return {
+          clave,
+          d,
+          search: [
+            d.no_informe || clave,
+            d.cliente,
+            d.no_recepcion,
+            d.serial,
+            d.equipo,
+            d.marca,
+            d.modelo,
+            d.orden_servicio,
+          ].filter(Boolean).join(' ').toLowerCase(),
+        };
+      });
+
+    filtrarInformesEnMemoria();
+  } catch (err) {
+    console.error(err);
+    resumen.textContent = '';
+    cont.innerHTML = `<p class="text-red-600 p-2">Error al consultar Firebase: ${esc(err.message)}</p>`;
+  }
+}
+
+async function sincronizarCorrelativoInformes() {
+  if (informeCargado) return;
+  try {
+    const datos = await fbRequest(FIREBASE_NODO_INFORMES, `?orderBy=${encodeURIComponent('"$key"')}&limitToLast=50`);
+    const nums = Object.keys(datos || {})
+      .map(k => parseInt(k, 10))
+      .filter(Number.isFinite);
+    if (!nums.length) return;
+    const sig = String(Math.max(...nums) + 1);
+    const actual = parseInt($('no_informe').value, 10);
+    if (!Number.isFinite(actual) || Number(sig) > actual) {
+      $('no_informe').value = sig;
+      try { localStorage.setItem(NO_INFORME_STORAGE_KEY, sig); } catch (e) {}
+      autoNombre();
+    }
+  } catch (e) { /* sin conexión: continúa con localStorage */ }
+}
+
+$('btnNuevo').addEventListener('click', nuevoInforme);
+$('btnGuardar').addEventListener('click', guardarInforme);
+$('btnBuscarInforme').addEventListener('click', abrirModalInforme);
+$('btnCerrarModalInforme').addEventListener('click', cerrarModalInforme);
+$('btnRefrescarInformes').addEventListener('click', () => ejecutarBusquedaInforme(true));
+$('btnEjecutarBusquedaInforme').addEventListener('click', () => ejecutarBusquedaInforme(false));
+$('modalBuscarInformeInput').addEventListener('input', () => {
+  clearTimeout(informesDebounceTimer);
+  informesDebounceTimer = setTimeout(filtrarInformesEnMemoria, 100);
+});
+$('modalBuscarInformeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    filtrarInformesEnMemoria();
+  }
+});
+window.addEventListener('DOMContentLoaded', sincronizarCorrelativoInformes);
+
+/* ============================================================
+   9) INICIO
+   ============================================================ */
+setMode('deteccion_conforme', { aplicarTextos: true, forzarTextos: true });
+</script>
+</body>
+</html>
