@@ -236,7 +236,7 @@
   <div class="sec">Resultados de la calibración</div>
   <div class="p-4 border-b border-slate-200 text-xs space-y-3">
     <div class="flex items-center gap-6 font-bold">Resultado:
-      <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer" ondblclick="rellenarLecturasConPatron()" title="Doble clic para rellenar las celdas de lectura (L1-L10) con ±1 respecto al patrón"><input type="radio" name="resultado" value="Conforme"> Conforme</label>
+      <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer" ondblclick="rellenarLecturasConPatron(event)" title="Mayús (Shift) + doble clic para rellenar las celdas de lectura (L1-L10) con ±1 respecto al patrón"><input type="radio" name="resultado" value="Conforme"> Conforme</label>
       <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer"><input type="radio" name="resultado" value="No Conforme"> No Conforme</label></div>
     <p class="text-[11px] text-slate-600">Regla de decisión aplicada según apartado 6.4 del procedimiento RO-SGL-7.8-PGT-01 / ILAC G8.</p>
     <div><label class="block font-bold mb-1">Observaciones:</label><textarea data-k="observaciones" rows="3" class="f" placeholder="Particularidades observadas durante la calibración..."></textarea></div>
@@ -1686,7 +1686,8 @@ function completarLecturasConCero() {
   });
   return huboCambios;
 }
-function rellenarLecturasConPatron() {
+function rellenarLecturasConPatron(e) {
+  if (!e || !e.shiftKey) return;
   const rad = $('input[name="resultado"][value="Conforme"]');
   if (rad && !rad.checked) {
     rad.checked = true;
@@ -1711,7 +1712,15 @@ function rellenarLecturasConPatron() {
       const sep = rawPat.includes(',') ? ',' : (rawRes.includes(',') && !rawPat.includes('.') ? ',' : '.');
       const esCero = Math.abs(pNum) < 1e-12;
       for (let n = 1; n < (f.v || []).length; n += 2) {
-        const delta = esCero ? 0 : (Math.floor(Math.random() * 3) - 1) * step;
+        let pasos = 0;
+        if (!esCero) {
+          if (Math.random() < 0.2) {
+            pasos = Math.random() < 0.5 ? -2 : 2;
+          } else {
+            pasos = Math.floor(Math.random() * 3) - 1;
+          }
+        }
+        const delta = pasos * step;
         let valNum = esCero ? 0 : (pNum + delta);
         if (pNum >= 0 && valNum < 0) valNum = 0;
         const valStr = dec === 0
