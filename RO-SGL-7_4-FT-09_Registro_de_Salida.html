@@ -254,17 +254,22 @@
             } catch { /* sin conexión o sin permisos: se sigue con el correlativo local */ }
             return ultimoUsado();
         }
-        /** Antes de exportar: si el número ya lo emitió otra salida distinta, se ofrece el siguiente libre. */
+        let salidaCargada = null;
+        /** Antes de guardar: si se editó una salida cargada permite corregirla; si el número ya lo emitió otra distinta, ofrece el siguiente libre. */
         async function asegurarNumeroLibre() {
             let n = numSalida();
             if (!n) return true;
+            const claveActual = fmtSalida(n);
+            if (salidaCargada && claveActual === salidaCargada) {
+                return confirm(`Está modificando la Salida ${claveActual} que ya fue guardada.\n¿Desea guardar la corrección sobre este mismo número?`);
+            }
             try {
                 const ultimo = await sincronizarCorrelativoRemoto();
-                const previa = await fbSalidas('/' + fmtSalida(n));
+                const previa = await fbSalidas('/' + claveActual);
                 const mismaSalida = previa && String(previa.nroRecepcion || '') === val('nroRecepcion') && String(previa.cliente || '') === val('cliente');
                 if (previa && !mismaSalida) {
                     const sig = fmtSalida(Math.max(ultimo, n) + 1);
-                    if (!confirm(`El Nro. de salida ${fmtSalida(n)} ya fue emitido` + (previa.cliente ? ` (${previa.cliente})` : '') + `.\n¿Usar el siguiente número disponible (${sig})?`)) return false;
+                    if (!confirm(`El Nro. de salida ${claveActual} ya fue emitido` + (previa.cliente ? ` (${previa.cliente})` : '') + `.\n¿Usar el siguiente número disponible (${sig})?`)) return false;
                     document.getElementById('nroSalida').value = sig; guardarAuto();
                 }
             } catch { /* sin conexión: se continúa con el número actual */ }
@@ -325,16 +330,21 @@
             if (!d) return avisar('No se pudo cargar la salida.', 'error');
             const lista = Array.isArray(d.items) ? d.items : Object.values(d.items || {});
             aplicar({ ...d, items: lista.map(i => ({ ...filaVacia(), ...i })) });   // Firebase descarta vacíos: se completan los campos
+            const nCarg = parseInt(String(d.nroSalida || k).replace(/\D/g, ''), 10);
+            salidaCargada = Number.isFinite(nCarg) && nCarg > 0 ? fmtSalida(nCarg) : String(k);
             guardarAuto();
             cerrarBuscadorSalidas();
-            avisar(`Salida ${d.nroSalida || k} cargada.`);
+            avisar(`Salida ${d.nroSalida || k} cargada. Puede modificarla y pulsar Guardar para corregirla.`);
         }
 
         /** Registra la salida en Firebase. Lanza error si no se pudo. */
-        async function registrarSalidaRemota() {
+        async function registrarSalidaRemota(esCorreccion = false) {
             const n = numSalida();
+            const ahora = new Date().toISOString();
+            const payload = { ...estado(), formulario: 'RO-SGL-7.4-FT-09', guardadoEn: ahora };
+            if (esCorreccion) payload.modificadoEn = ahora;
             await fbSalidas('/' + fmtSalida(n), { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...estado(), formulario: 'RO-SGL-7.4-FT-09', guardadoEn: new Date().toISOString() }) });
+                body: JSON.stringify(payload) });
         }
 
         /** Botón Guardar: es lo único que registra la salida y hace avanzar el correlativo. Exportar no lo hace. */
@@ -346,11 +356,13 @@
             try {
                 if (!(await asegurarNumeroLibre())) return;
                 const n = numSalida();
+                const esCorreccion = Boolean(salidaCargada && fmtSalida(n) === salidaCargada);
                 let remoto = true;
-                try { await registrarSalidaRemota(); } catch (err) { remoto = false; }
-                confirmarCorrelativo();                      // el siguiente "Nuevo" propone n + 1
+                try { await registrarSalidaRemota(esCorreccion); } catch (err) { remoto = false; }
+                salidaCargada = fmtSalida(n);
+                confirmarCorrelativo();                      // el siguiente "Nuevo" propone el mayor + 1
                 guardarAuto();
-                if (remoto) avisar(`Salida ${fmtSalida(n)} guardada. La próxima será la ${fmtSalida(n + 1)}.`);
+                if (remoto) avisar(esCorreccion ? `Salida ${fmtSalida(n)} actualizada correctamente.` : `Salida ${fmtSalida(n)} guardada. La próxima será la ${fmtSalida(n + 1)}.`);
                 else avisar(`Salida ${fmtSalida(n)} guardada solo en este equipo: no se pudo conectar con la base de datos.`, 'error');
             } finally { btn.disabled = false; btn.innerHTML = html; }
         }
@@ -393,6 +405,7 @@
 
         async function nuevoFormulario(silencioso) {
             if (silencioso !== true && !confirm('¿Desea limpiar el formulario actual?')) return;
+            salidaCargada = null;
             await sincronizarCorrelativoRemoto();          // toma el último número emitido en cualquier equipo
             aplicar({ nroSalida: proponerCorrelativo(), fecha: hoyISO(), elaborado: 'Elian Martínez', aprobado: 'Zoraida Zapata', items: [filaVacia()] });
             guardarAuto();
@@ -1220,9 +1233,11 @@
                 .map(x => { const m = x.match(/(\d+)\D*$/); return m ? m[1] : x.replace(/[\\:*?"<>|]+/g, '-'); }).join('-');
         }
         function nombreArchivo(ext) {
-            const nro = String(numSalida() || val('nroSalida') || 'Salida');
+            const nNum = numSalida();
+            const nro = nNum ? String(nNum).padStart(5, '0') : (val('nroSalida').replace(/^No[-_\s]*/i, '') || 'Salida');
             const limpiar = t => String(t || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/\s+/g, ' ').trim();
-            const partes = ['No ' + nro, limpiar(val('cliente')), correlativos(val('nroRecepcion'))].filter(Boolean);
+            const rec = correlativos(val('nroRecepcion'));
+            const partes = ['No-' + nro, limpiar(val('cliente')), rec ? ('REC ' + rec) : ''].filter(Boolean);
             return partes.join(' ').slice(0, 180) + '.' + ext;
         }
         async function exportarExcel() {
