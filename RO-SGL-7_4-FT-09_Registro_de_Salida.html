@@ -106,36 +106,27 @@
 <div class="max-w-[1200px] mx-auto bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
 
   <div class="no-print bg-slate-900 text-white p-4 flex flex-wrap justify-between items-center gap-3 border-b border-slate-800">
-    <div class="flex items-center gap-3">
-      <div class="bg-amber-500 text-slate-950 p-2.5 rounded-lg font-bold"><i class="fa-solid fa-truck-ramp-box text-xl"></i></div>
-      <div>
-        <h1 class="font-bold text-lg leading-tight">Sistema de Gestión de Laboratorio (SGL)</h1>
-        <p class="text-xs text-slate-400">Registro de Salida de Items | <span class="text-amber-400 font-mono">RO-SGL-7.4-FT-09</span></p>
+    <div class="w-full flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-500 text-slate-950 p-2.5 rounded-lg font-bold"><i class="fa-solid fa-truck-ramp-box text-xl"></i></div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Sistema de Gestión de Laboratorio (SGL)</h1>
+          <p class="text-xs text-slate-400">Registro de Salida de Items | <span class="text-amber-400 font-mono">RO-SGL-7.4-FT-09</span></p>
+        </div>
       </div>
+      <label class="inline-flex items-center gap-1.5 text-xs text-amber-200 font-medium cursor-pointer bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-700/80 transition"><input type="checkbox" id="agrupar" checked class="accent-amber-500"> Agrupar equipos iguales (marca + modelo)</label>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <button onclick="nuevoFormulario()" class="bg-slate-700 hover:bg-slate-600 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium"><i class="fa-solid fa-file-circle-plus"></i> Nuevo</button>
+      <button onclick="guardarSalida()" id="btnGuardar" title="Registra la salida en la base de datos y avanza el correlativo" class="bg-amber-500 hover:bg-amber-400 text-xs text-slate-950 px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
       <button onclick="abrirBuscadorSalidas()" title="Buscar una salida guardada" class="bg-slate-700 hover:bg-slate-600 text-xs text-sky-300 px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium"><i class="fa-solid fa-magnifying-glass"></i> Buscar Salida</button>
+      <button onclick="abrirBuscador()" title="Buscar una recepción guardada por su número" class="bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium"><i class="fa-solid fa-magnifying-glass"></i> Buscar recepción</button>
       <button onclick="seleccionarPlantilla()" title="La plantilla oficial ya viene incluida" class="bg-slate-700 hover:bg-slate-600 text-xs text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 font-medium"><i class="fa-solid fa-table-list text-emerald-400"></i> Cambiar Plantilla</button>
       <input type="file" id="inputPlantilla" accept=".xlsx" class="hidden">
-      <button onclick="guardarSalida()" id="btnGuardar" title="Registra la salida en la base de datos y avanza el correlativo" class="bg-amber-500 hover:bg-amber-400 text-xs text-slate-950 px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
       <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow"><i class="fa-solid fa-file-excel"></i> Exportar Excel</button>
       <button onclick="exportarPDF()" class="bg-blue-600 hover:bg-blue-500 text-xs text-white px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
       <button onclick="imprimirPDF()" class="bg-slate-600 hover:bg-slate-500 text-xs text-white px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 font-semibold shadow"><i class="fa-solid fa-print"></i> Imprimir</button>
     </div>
-  </div>
-
-  <!-- Importar desde recepción -->
-  <div class="no-print p-4 bg-amber-50 border-b border-amber-200">
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="font-bold text-sm text-amber-900"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Llenar desde una recepción</div>
-      <button onclick="abrirBuscador()" title="Buscar una recepción guardada por su número" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-2 rounded-lg font-semibold flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass text-sky-400"></i> Buscar recepción</button>
-      <button onclick="document.getElementById('inputRecepciones').click()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs px-3 py-2 rounded-lg font-semibold flex items-center gap-1.5"><i class="fa-solid fa-file-import"></i> Cargar Excel(s) de recepción</button>
-      <button onclick="importarBorrador()" class="bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs px-3 py-2 rounded-lg font-semibold flex items-center gap-1.5"><i class="fa-solid fa-floppy-disk"></i> Desde borrador de recepción</button>
-      <input type="file" id="inputRecepciones" accept=".xlsx" multiple class="hidden">
-      <label class="inline-flex items-center gap-1.5 text-xs text-amber-900 font-medium cursor-pointer"><input type="checkbox" id="agrupar" checked> Agrupar equipos iguales (marca + modelo)</label>
-    </div>
-    <p id="msgImport" class="text-xs text-amber-800 mt-2"></p>
   </div>
 
   <!-- Cabecera -->
@@ -169,7 +160,15 @@
   </div>
 
   <div class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-    <div><label class="block font-bold text-slate-700 mb-1">Elaborado por</label><input type="text" id="elaborado" class="w-full p-2 border border-slate-300 rounded"></div>
+    <div>
+      <label class="block font-bold text-slate-700 mb-1">Elaborado por</label>
+      <input type="text" id="elaborado" oninput="actualizarBotonesElaborado()" class="w-full p-2 border border-slate-300 rounded">
+      <div class="no-print flex flex-wrap gap-1.5 mt-1.5">
+        <button type="button" data-elab-btn="Javier Bermudez" onclick="fijarElaborado('Javier Bermudez')" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:border-blue-400 transition-colors" title="Asignar elaborado por: Javier Bermudez">Javier Bermudez</button>
+        <button type="button" data-elab-btn="Elian Martinez" onclick="fijarElaborado('Elian Martinez')" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:border-blue-400 transition-colors" title="Asignar elaborado por: Elian Martinez">Elian Martinez</button>
+        <button type="button" data-elab-btn="Miguel Quiñones" onclick="fijarElaborado('Miguel Quiñones')" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:border-blue-400 transition-colors" title="Asignar elaborado por: Miguel Quiñones">Miguel Quiñones</button>
+      </div>
+    </div>
     <div><label class="block font-bold text-slate-700 mb-1">Aprobado por</label><input type="text" id="aprobado" class="w-full p-2 border border-slate-300 rounded"></div>
     <div><label class="block font-bold text-slate-700 mb-1">Recibido por</label><input type="text" id="recibido" placeholder="Vacío = Responsable" class="w-full p-2 border border-slate-300 rounded"></div>
   </div>
@@ -361,21 +360,32 @@
         function estado() { const e = { items }; CAMPOS.forEach(c => e[c] = document.getElementById(c).value); return e; }
         let tGuardar;
         function guardarAuto() { clearTimeout(tGuardar); tGuardar = setTimeout(() => { try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(estado())); } catch {} }, 400); }
-        function aplicar(e) { if (typeof cargadas !== 'undefined') cargadas.clear(); CAMPOS.forEach(c => document.getElementById(c).value = e[c] ?? ''); items = e.items?.length ? e.items : [filaVacia()]; renderItems(); }
+        function aplicar(e) { if (typeof cargadas !== 'undefined') cargadas.clear(); CAMPOS.forEach(c => document.getElementById(c).value = e[c] ?? ''); items = e.items?.length ? e.items : [filaVacia()]; renderItems(); actualizarBotonesElaborado(); }
+        function normNombre(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
+        function actualizarBotonesElaborado() {
+            const actual = normNombre(document.getElementById('elaborado')?.value);
+            document.querySelectorAll('[data-elab-btn]').forEach(btn => {
+                const activo = normNombre(btn.dataset.elabBtn) === actual;
+                btn.className = activo
+                    ? 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-blue-500 bg-blue-100 text-blue-800 transition-colors'
+                    : 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:border-blue-400 transition-colors';
+            });
+        }
+        function fijarElaborado(nombre) {
+            const inp = document.getElementById('elaborado');
+            if (!inp) return;
+            inp.value = nombre;
+            actualizarBotonesElaborado();
+            guardarAuto();
+        }
         const filaVacia = () => ({ cant: '', equipo: '', marca: '', modelo: '', serial: '', obs: '' });
 
         window.addEventListener('DOMContentLoaded', () => {
-            let e = null;
-            try { e = JSON.parse(localStorage.getItem(CLAVE_BORRADOR)); } catch {}
-            if (e) aplicar(e); else nuevoFormulario(true);
-            // Otro equipo pudo emitir números nuevos: si el borrador quedó con un número ya emitido, se avanza al siguiente.
-            const previo = ultimoUsado();
-            sincronizarCorrelativoRemoto().then(ult => {
-                const n = numSalida();
-                if (ult > previo && n && n <= ult) { document.getElementById('nroSalida').value = fmtSalida(ult + 1); guardarAuto(); }
-            });
+            try { localStorage.removeItem(CLAVE_BORRADOR); } catch {}
+            nuevoFormulario(true);
             document.addEventListener('input', guardarAuto);
-            document.getElementById('inputRecepciones').addEventListener('change', async ev => {
+            const inpRec = document.getElementById('inputRecepciones');
+            if (inpRec) inpRec.addEventListener('change', async ev => {
                 const files = [...ev.target.files]; ev.target.value = '';
                 if (files.length) await importarExcel(files);
             });
@@ -417,9 +427,15 @@
             if (items.length === 1 && !items[0].equipo && !items[0].marca && !items[0].modelo && !items[0].serial) items = [];
             const agrupar = document.getElementById('agrupar').checked;
             lista.forEach(e => {
+                const obsLinea = String(e.obs || '').trim() || 'DEVOLUCION';
                 const ex = agrupar ? items.find(r => claveEq(r) === claveEq(e)) : null;
-                if (ex) { ex.cant = (parseInt(ex.cant) || 0) + 1; ex.serial = [ex.serial, e.serial].filter(Boolean).join('\n'); }
-                else items.push({ cant: 1, equipo: e.equipo, marca: e.marca, modelo: e.modelo, serial: e.serial, obs: '' });
+                if (ex) {
+                    ex.cant = (parseInt(ex.cant) || 0) + 1;
+                    ex.serial = [ex.serial, e.serial].filter(Boolean).join('\n');
+                    ex.obs = ex.obs ? (ex.obs + '\n' + obsLinea) : obsLinea;
+                } else {
+                    items.push({ cant: 1, equipo: e.equipo, marca: e.marca, modelo: e.modelo, serial: e.serial, obs: obsLinea });
+                }
             });
             renderItems(); guardarAuto();
         }
@@ -430,7 +446,11 @@
             if (cliente && !val('cliente')) document.getElementById('cliente').value = cliente;
         }
         const nombreEquipo = tipo => tipo === 'U' ? 'Detector Monogas' : 'Detector Multigas';
-        function msg(t, ok = true) { const m = document.getElementById('msgImport'); m.textContent = t; m.className = 'text-xs mt-2 font-semibold ' + (ok ? 'text-emerald-700' : 'text-red-700'); }
+        function msg(t, ok = true) {
+            const m = document.getElementById('msgImport');
+            if (m) { m.textContent = t; m.className = 'text-xs mt-2 font-semibold ' + (ok ? 'text-emerald-700' : 'text-red-700'); }
+            else if (typeof avisar === 'function') avisar(t, ok ? 'ok' : 'error');
+        }
 
         async function importarExcel(files) {
             let total = 0, recs = [];
@@ -579,6 +599,34 @@
             });
         }
 
+        async function obtenerCertificadosPorRecepcion(nro, claveRec) {
+            const normSer = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const map = {};
+            const nroUp = String(nro || '').trim().toUpperCase();
+            const claveUp = String(claveRec || '').trim().toUpperCase();
+            const enc = encodeURIComponent;
+            const nodos = ['calibraciones', 'certificados_calibracion'];
+            const consultas = nodos.map(nodo => {
+                const pref = enc(`"${claveUp || nroUp}"`);
+                const fin = enc(`"${(claveUp || nroUp)}\uf8ff"`);
+                return fbRequest(nodo, { params: `?orderBy=${enc('"$key"')}&startAt=${pref}&endAt=${fin}` });
+            });
+            const res = await Promise.allSettled(consultas);
+            res.forEach((r, idx) => {
+                if (r.status !== 'fulfilled' || !r.value) return;
+                Object.values(r.value).forEach(rec => {
+                    if (!rec) return;
+                    const cert = String(rec.certNro || rec.nroCertificado || '').trim();
+                    if (!cert) return;
+                    const sn = normSer(rec.serial);
+                    if (!sn) return;
+                    // certificados_calibracion (idx 1) tiene prioridad sobre calibraciones (idx 0)
+                    if (idx === 1 || !map[sn]) map[sn] = cert;
+                });
+            });
+            return map;
+        }
+
         async function cargarRecepcion(fuente, clave) {
             try {
                 const d = await fbRequest(`${fuente.nodo}/${clave}`);
@@ -590,16 +638,23 @@
                     !confirm(`El número ${nro} ya figura en este formulario.\n¿Agregar también los equipos de ${fuente.etiqueta} (${fuente.form})?`)) return;
                 // Firebase puede devolver objetos en vez de arreglos: se normaliza.
                 const crudo = Array.isArray(d.itemsData) ? d.itemsData : Object.values(d.itemsData || {});
-                const lista = crudo.filter(r => r && (r.serial || r.marca || r.modelo)).map(r => ({
-                    equipo: fuente.equipo(String(r.tipo || '').toUpperCase()),
-                    marca: r.marca || '', modelo: r.modelo || '', serial: r.serial || ''
-                }));
+                let mapCerts = {};
+                try { mapCerts = await obtenerCertificadosPorRecepcion(nro, clave); } catch {}
+                const normSer = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+                const lista = crudo.filter(r => r && (r.serial || r.marca || r.modelo)).map(r => {
+                    const cert = mapCerts[normSer(r.serial)] || String(r.certNro || r.nroCertificado || '').trim();
+                    return {
+                        equipo: fuente.equipo(String(r.tipo || '').toUpperCase()),
+                        marca: r.marca || '', modelo: r.modelo || '', serial: r.serial || '',
+                        obs: cert || 'DEVOLUCION'
+                    };
+                });
                 if (!lista.length) { avisar(`La recepción ${nro} no tiene equipos registrados.`, 'error'); return; }
                 cargadas.add(id);
                 registrarRecepcion(nro, String(d.cliente || '').trim());
                 agregarEquipos(lista);
                 cerrarBuscador();
-                msg(`Recepción ${nro} (${fuente.etiqueta}) cargada desde la base de datos: ${lista.length} equipo(s). Complete los códigos de certificado en Observaciones.`);
+                msg(`Recepción ${nro} (${fuente.etiqueta}) cargada desde la base de datos: ${lista.length} equipo(s).`);
                 avisar(`Recepción ${nro} cargada.`);
             } catch (e) {
                 avisar('No se pudo cargar: ' + e.message, 'error');
