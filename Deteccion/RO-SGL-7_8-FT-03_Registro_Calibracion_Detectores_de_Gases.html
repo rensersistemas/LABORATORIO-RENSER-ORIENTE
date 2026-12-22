@@ -58,7 +58,7 @@
       <button onclick="guardar()" id="btnGuardar" class="bg-amber-500 hover:bg-amber-400 text-xs text-slate-950 px-3 py-2 rounded-lg font-semibold shadow"><i class="fa-solid fa-cloud-arrow-up"></i> Guardar</button>
       <button onclick="abrirBuscador()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded-lg font-medium"><i class="fa-solid fa-magnifying-glass text-sky-400"></i> Buscar</button>
       <div class="inline-flex items-center bg-slate-700 hover:bg-slate-600 rounded-lg pr-2"><button onclick="abrirHistorial()" title="Registro de modificaciones de este registro (ISO 17025)" class="text-xs text-amber-300 px-3 py-2 font-medium"><i class="fa-solid fa-clock-rotate-left"></i> Historial de cambios</button><span id="navHistBadge" onclick="abrirHistorial()" class="cursor-pointer bg-amber-500 text-slate-950 font-bold px-1.5 py-0.5 rounded-full text-[10px]">0</span></div>
-      <button onclick="traerRecepcion()" title="Trae cliente, marca, modelo, serial y componentes desde la recepción (FT-01) del Nro. indicado" class="bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 px-3 py-2 rounded-lg font-medium"><i class="fa-solid fa-download"></i> Traer de Recepción</button>
+      <button onclick="abrirBuscadorRecepciones()" title="Buscar una recepción guardada (FT-01) para traer sus datos" class="bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 px-3 py-2 rounded-lg font-medium"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
       <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-xs text-white px-3.5 py-2 rounded-lg font-semibold shadow"><i class="fa-solid fa-file-excel"></i> Exportar Excel</button>
       <button onclick="exportarPDF()" class="bg-blue-600 hover:bg-blue-500 text-xs text-white px-3.5 py-2 rounded-lg font-semibold shadow"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
       <button onclick="imprimirPDF()" class="bg-slate-600 hover:bg-slate-500 text-xs text-white px-3.5 py-2 rounded-lg font-semibold shadow"><i class="fa-solid fa-print"></i> Imprimir</button>
@@ -105,7 +105,10 @@
           <button type="button" id="btnCaudal1" onclick="fijarParametroEquipo('caudal', '1 LPM')" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-300 bg-slate-100 text-slate-700 hover:bg-blue-50 hover:border-blue-400 transition-colors" title="Establecer caudal en 1 LPM">1 LPM</button> -->
         </div>
       </div>
-      <input data-k="caudal" id="caudal" list="dlCaudal" class="f" placeholder="0.25 LPM o 1 LPM" oninput="actualizarBotonesEquipo()">
+      <select data-k="caudal" id="caudal" class="f cursor-pointer" onchange="actualizarBotonesEquipo()">
+        <option value="0.25 LPM" selected>0.25 LPM</option>
+        <option value="1 LPM">1 LPM</option>
+      </select>
     </div>
     <div>
       <div class="flex items-center justify-between gap-1 mb-1">
@@ -191,7 +194,7 @@
       <tbody>
         <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Inicial</td><td class="border border-slate-300 p-1"><input data-k="tIni" class="c"></td><td class="border border-slate-300 p-1"><input data-k="hIni" class="c"></td><td class="border border-slate-300 p-1"><input data-k="pIni" class="c"></td></tr>
         <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Final</td><td class="border border-slate-300 p-1"><input data-k="tFin" class="c"></td><td class="border border-slate-300 p-1"><input data-k="hFin" class="c"></td><td class="border border-slate-300 p-1"><input data-k="pFin" class="c"></td></tr>
-        <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Factor de corrección</td><td class="border border-slate-300 p-1"><input data-k="fcT" class="c"></td><td class="border border-slate-300 p-1"><input data-k="fcH" class="c"></td><td class="border border-slate-300 p-1"><input data-k="fcP" class="c"></td></tr>
+        <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Factor de corrección</td><td class="border border-slate-300 p-1"><input data-k="fcT" class="c" value="± 0,18"></td><td class="border border-slate-300 p-1"><input data-k="fcH" class="c" value="± 0,61"></td><td class="border border-slate-300 p-1"><input data-k="fcP" class="c" value="± 0,13"></td></tr>
         <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Incertidumbre del equipo de monitoreo</td><td class="border border-slate-300 p-1"><input data-k="uT" class="c"></td><td class="border border-slate-300 p-1"><input data-k="uH" class="c"></td><td class="border border-slate-300 p-1"><input data-k="uP" class="c"></td></tr>
         <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Condiciones ambientales del método</td><td class="border border-slate-300 p-1.5 text-center">22 °C ± 3 °C (19 a 25)</td><td class="border border-slate-300 p-1.5 text-center">Entre 30 % HR y 70 % HR</td><td class="border border-slate-300 p-1.5 text-center">Presión estable</td></tr>
       </tbody></table></div>
@@ -233,7 +236,7 @@
   <div class="sec">Resultados de la calibración</div>
   <div class="p-4 border-b border-slate-200 text-xs space-y-3">
     <div class="flex items-center gap-6 font-bold">Resultado:
-      <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer"><input type="radio" name="resultado" value="Conforme"> Conforme</label>
+      <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer" ondblclick="rellenarLecturasConPatron()" title="Doble clic para rellenar las celdas de lectura (L1-L10) con ±1 respecto al patrón"><input type="radio" name="resultado" value="Conforme"> Conforme</label>
       <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer"><input type="radio" name="resultado" value="No Conforme"> No Conforme</label></div>
     <p class="text-[11px] text-slate-600">Regla de decisión aplicada según apartado 6.4 del procedimiento RO-SGL-7.8-PGT-01 / ILAC G8.</p>
     <div><label class="block font-bold mb-1">Observaciones:</label><textarea data-k="observaciones" rows="3" class="f" placeholder="Particularidades observadas durante la calibración..."></textarea></div>
@@ -336,10 +339,25 @@
       <button onclick="cerrarBuscador()" class="text-slate-400 hover:text-slate-700 px-2"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form class="p-3 flex gap-2" onsubmit="event.preventDefault(); ejecutarBusqueda();">
-      <input id="buscarNro" placeholder="Nro. de recepción (ej. LB-2026-0042). Vacío = los más recientes" class="flex-1 p-2 border border-slate-300 rounded text-xs font-mono">
+      <input id="buscarNro" placeholder="Nro. de recepción, últimos 4 dígitos (ej. 0042), serial o cliente. Vacío = recientes" class="flex-1 p-2 border border-slate-300 rounded text-xs font-mono">
       <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 rounded">Buscar</button>
     </form>
     <div id="resultadosBusqueda" class="px-3 pb-3 max-h-[60vh] overflow-y-auto text-xs"></div>
+  </div>
+</div>
+
+<!-- MODAL BÚSQUEDA DE RECEPCIONES (FT-01) -->
+<div id="modalBuscarRecepcion" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-start justify-center p-3 pt-16" onclick="if(event.target===this)cerrarBuscadorRecepciones()">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl border border-slate-200">
+    <div class="flex items-center justify-between p-3 border-b border-slate-200">
+      <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-emerald-600"></i> Buscar recepción guardada</h3>
+      <button onclick="cerrarBuscadorRecepciones()" class="text-slate-400 hover:text-slate-700 px-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form class="p-3 flex gap-2" onsubmit="event.preventDefault(); ejecutarBusquedaRecepciones();">
+      <input type="text" id="buscarNroRecepcion" placeholder="Nro. de recepción, últimos 4 dígitos (ej. 0042) o cliente. Vacío = recientes" class="flex-1 p-2 border border-slate-300 rounded text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+      <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 rounded">Buscar</button>
+    </form>
+    <div id="resultadosBusquedaRecepciones" class="px-3 pb-3 max-h-[60vh] overflow-y-auto text-xs"></div>
   </div>
 </div>
 <div id="modalHist" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-start justify-center p-3 pt-10" onclick="if(event.target===this)cerrarHistorial()">
@@ -606,6 +624,47 @@ function ordenarComponentesTablas(silencioso = false) {
   if (!silencioso) avisar('Componentes ordenados correctamente: 1) H2S, 2) CO, 3) CH4, 4) O2.');
 }
 
+const PATRONES_LECT = {
+  H2S: ['0', '15', '25'],
+  CO:  ['0', '50', '100'],
+  CH4: ['0', '44', '50'],
+  O2:  ['0.0', '20.9', '18.0']
+};
+function formatearSegunResolucion(valor, rawRes) {
+  const resStr = String(rawRes ?? '').trim();
+  const resNum = num(resStr);
+  if (resStr === '' || isNaN(resNum) || resNum <= 0) return String(valor ?? '');
+  const vNum = num(valor);
+  if (isNaN(vNum)) return String(valor ?? '');
+  const mDec = resStr.match(/[.,](\d+)/);
+  const dec = mDec ? mDec[1].length : 0;
+  const sep = resStr.includes(',') ? ',' : '.';
+  return dec === 0 ? String(Math.round(vNum)) : vNum.toFixed(dec).replace('.', sep);
+}
+
+function aplicarPatronesLect(i, rawComp, forzar = false, actualizarDOM = false) {
+  const b = S.lect[i];
+  if (!b) return;
+  const preset = buscarPresetGas(rawComp);
+  const key = (preset ? preset.comp : String(rawComp || '').trim().toUpperCase()).replace(/₂/g, '2');
+  const pats = PATRONES_LECT[key];
+  if (!pats) return;
+  const rawRes = S.verif[i]?.res;
+  pats.forEach((p, j) => {
+    if (!b.filas[j]) return;
+    const ruta = `lect|${i}|f${j}|pat`;
+    const actual = String(b.filas[j].pat ?? '').trim();
+    if (forzar || actual === '' || autoRellenadosEnFoco[ruta]) {
+      const pFmt = formatearSegunResolucion(p, rawRes);
+      b.filas[j].pat = pFmt;
+      if (actualizarDOM) {
+        autoRellenadosEnFoco[ruta] = true;
+        actualizarInputDOM(ruta, pFmt, false);
+      }
+    }
+  });
+}
+
 function cargarGasesMultigas() {
   const gases4 = ['H2S', 'CO', 'CH4', 'O2'];
   while (S.alarmas.length < 4) S.alarmas.push(vacioA());
@@ -619,6 +678,7 @@ function cargarGasesMultigas() {
       S.verif[i].comp = preset.comp;
       S.verif[i].uni = preset.uni;
       S.lect[i].comp = preset.comp;
+      aplicarPatronesLect(i, preset.comp);
     }
   });
   render();
@@ -710,6 +770,7 @@ function alCambiarCompAlarma(i, inputEl, forzarSobrescritura = false) {
       autoRellenadosEnFoco[rutaLC] = true;
       actualizarInputDOM(rutaLC, preset.comp, false);
     }
+    aplicarPatronesLect(i, preset.comp, false, true);
   }
 }
 
@@ -754,6 +815,38 @@ function alCambiarCompVerif(i, inputEl) {
   }
 }
 
+function alCambiarResVerif(i, inputEl) {
+  const r = S.verif[i];
+  if (!r) return;
+  r.res = inputEl ? inputEl.value : r.res;
+  actConf(i);
+  const resNum = num(r.res);
+  if (!isNaN(resNum) && resNum > 0 && S.lect[i]?.filas) {
+    S.lect[i].filas.forEach((f, j) => {
+      const actual = String(f.pat ?? '').trim();
+      if (actual === '' || isNaN(num(actual))) return;
+      const pFmt = formatearSegunResolucion(actual, r.res);
+      if (pFmt !== actual) {
+        f.pat = pFmt;
+        actualizarInputDOM(`lect|${i}|f${j}|pat`, pFmt, false);
+      }
+    });
+  }
+}
+
+function alCambiarCompLect(i, inputEl) {
+  const b = S.lect[i];
+  if (!b) return;
+  const raw = inputEl ? inputEl.value : b.comp;
+  b.comp = raw;
+  const preset = buscarPresetGas(raw);
+  if (preset && raw.toUpperCase().includes('(')) {
+    b.comp = preset.comp;
+    if (inputEl) inputEl.value = preset.comp;
+  }
+  aplicarPatronesLect(i, b.comp, false, true);
+}
+
 function toggleTablaRefAlarmas() {
   const p = $('#panelRefAlarmas');
   if (p) p.classList.toggle('hidden');
@@ -777,6 +870,7 @@ function usarGasDeReferencia(idxCatalogo) {
   }
   if (S.lect[idx] && !String(S.lect[idx].comp || '').trim()) {
     S.lect[idx].comp = item.comp;
+    aplicarPatronesLect(idx, item.comp);
   }
   render();
   avisar(`Cargado ${item.comp} (${item.uni}) con sus alarmas estándar en el componente #${idx + 1}.`);
@@ -807,6 +901,7 @@ function aplicarPresetsATodos() {
       r.uni = preset.uni;
     }
   });
+  S.lect.forEach((b, i) => aplicarPatronesLect(i, b.comp));
   render();
   if (cont > 0) avisar(`Alarmas y unidades autocompletadas para ${cont} componente(s).`);
   else avisar('Escriba primero el nombre del componente (ej. H2S, CO, CH4, O2, NH3, CO2) para autocompletar.', 'info');
@@ -845,7 +940,7 @@ function render() {
   $('#tb-verif').innerHTML = S.verif.map((r, i) => [0, 1].map(j => {
     const p = r.p[j], pre = `S.verif[${i}].p[${j}]`;
     return '<tr>' + (j === 0 ? td(cin(r.comp, `alCambiarCompVerif(${i}, this)`, 'list="dlComp"', `verif|${i}|comp`), 'rowspan="2"') +
-      td(cin(r.res, `S.verif[${i}].res=this.value;actConf(${i})`, '', `verif|${i}|res`), 'rowspan="2"') +
+      td(cin(r.res, `alCambiarResVerif(${i}, this)`, '', `verif|${i}|res`), 'rowspan="2"') +
       td(cin(r.uni, `S.verif[${i}].uni=this.value`, 'list="dlUni"', `verif|${i}|uni`), 'rowspan="2"') : '') +
       td(cin(p.pat, `${pre}.pat=this.value;actConf(${i})`, '', `verif|${i}|p${j}|pat`)) +
       td(cin(p.a1, `${pre}.a1=this.value;actConf(${i})`, '', `verif|${i}|p${j}|a1`)) +
@@ -860,7 +955,7 @@ function render() {
     Array.from({ length: 10 }, (_, n) => `<th class="border border-slate-400 text-[10px]">Aire<br>L${n+1}</th><th class="border border-slate-400 text-[10px]">Lectura<br>L${n+1}</th>`).join('') +
     '<th class="no-print border border-slate-400 w-9 text-center" title="Acción"><i class="fa-solid fa-gear text-[10px]"></i></th>';
   $('#tb-lect').innerHTML = S.lect.map((b, i) => b.filas.map((f, j) => '<tr>' +
-    (j === 0 ? td(cin(b.comp, `S.lect[${i}].comp=this.value`, 'list="dlComp"', `lect|${i}|comp`), `rowspan="${b.filas.length}"`) : '') +
+    (j === 0 ? td(cin(b.comp, `alCambiarCompLect(${i}, this)`, 'list="dlComp"', `lect|${i}|comp`), `rowspan="${b.filas.length}"`) : '') +
     td(cin(f.pat, `S.lect[${i}].filas[${j}].pat=this.value`, '', `lect|${i}|f${j}|pat`)) +
     f.v.map((v, n) => td(cin(v, `S.lect[${i}].filas[${j}].v[${n}]=this.value`, '', `lect|${i}|f${j}|v${n}`))).join('') +
     (j === 0 ? btnEliminarComp('lect', i, S.lect.length, b.filas.length) : '') + '</tr>').join('')).join('');
@@ -915,11 +1010,130 @@ function fijarParametroEquipo(k, nuevoValor) {
   }
 }
 
+/* ---------- Nro. de Certificado correlativo (CCLD-AAAA-NNNN, continuo entre años) ---------- */
+const CERT_CORRELATIVO_KEY = 'RO_SGL_7_8_FT_03_cert_correlativo_v2';
+const CERT_PREFIJO = 'CCLD';
+const CERT_BASE_INICIAL = 2980; // Base actual: 2980 -> siguiente correlativo: CCLD-2026-2981 (el contador NNNN no se reinicia al cambiar de año)
+let certPropuesto = '';
+
+function leerCertCorrelativo() {
+  let mejor = CERT_BASE_INICIAL;
+  try {
+    localStorage.removeItem('RO_SGL_7_8_FT_03_cert_correlativo');
+    const raw = localStorage.getItem(CERT_CORRELATIVO_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      const n = Number(typeof c === 'object' && c !== null ? c.numero : c);
+      if (Number.isFinite(n) && n > mejor && n < 10000) mejor = n;
+    }
+  } catch {}
+  return mejor;
+}
+function guardarCertCorrelativo(numero) {
+  try { localStorage.setItem(CERT_CORRELATIVO_KEY, JSON.stringify({ numero })); } catch {}
+}
+function formatearCert(anio, numero) {
+  return `${CERT_PREFIJO}-${anio}-${String(numero).padStart(4, '0')}`;
+}
+function proponerCert() {
+  const anioActual = new Date().getFullYear();
+  return formatearCert(anioActual, leerCertCorrelativo() + 1);
+}
+function aplicarPropuestaCert() {
+  certPropuesto = proponerCert();
+  const elCert = $('[data-k="certNro"]');
+  if (elCert) { elCert.value = certPropuesto; elCert.dataset.original = certPropuesto; }
+}
+function confirmarCertUsado() {
+  const elCert = $('[data-k="certNro"]');
+  if (!elCert) return;
+  const m = elCert.value.trim().toUpperCase().match(/^CCLD-(\d{4})-(\d{4})$/);
+  if (!m) return;
+  const numero = Number(m[2]);
+  if (numero > leerCertCorrelativo() && numero < 10000) guardarCertCorrelativo(numero);
+}
+function normalizarCert(v) {
+  return String(v || '').trim().toUpperCase();
+}
+function actualizarCorrelativoDesdeDatos(datos) {
+  const nums = Object.values(datos || {}).map(d => {
+    const m = normalizarCert(d?.certNro).match(/^CCLD-(\d{4})-(\d{4})$/);
+    return m ? Number(m[2]) : NaN;
+  }).filter(n => Number.isFinite(n) && n < 10000);
+  if (nums.length) {
+    const maxNum = Math.max(...nums);
+    if (maxNum > leerCertCorrelativo()) guardarCertCorrelativo(maxNum);
+  }
+}
+function buscarCertDuplicadoEnDatos(datos, certNro, claveActual) {
+  const norm = normalizarCert(certNro);
+  if (!norm) return null;
+  for (const [k, rec] of Object.entries(datos || {})) {
+    if (claveActual && k === claveActual) continue;
+    if (normalizarCert(rec?.certNro) === norm) return { k, d: rec };
+  }
+  return null;
+}
+async function verificarCertUnico(d, claveActual, { autoAsignarSiNuevo = false, tolerarOffline = false } = {}) {
+  const norm = normalizarCert(d?.certNro);
+  if (!norm) return true;
+  let datos;
+  try {
+    datos = await fb(NODO);
+  } catch (e) {
+    if (tolerarOffline) return true;
+    throw e;
+  }
+  actualizarCorrelativoDesdeDatos(datos);
+  const dup = buscarCertDuplicadoEnDatos(datos, norm, claveActual);
+  if (!dup) return true;
+
+  const equipoDup = [dup.d?.nroRecepcion, dup.d?.serial || dup.k].filter(Boolean).join(' / ');
+  const elCert = $('[data-k="certNro"]');
+  if (autoAsignarSiNuevo && !cargado) {
+    const siguiente = proponerCert();
+    if (normalizarCert(siguiente) !== norm && !buscarCertDuplicadoEnDatos(datos, siguiente, claveActual)) {
+      const ok = await confirmarModal(
+        `El Nro. de Certificado ${d.certNro} ya está asignado a otro equipo (${equipoDup}).\n\n¿Desea asignar automáticamente el siguiente correlativo disponible (${siguiente})?`,
+        'Certificado duplicado'
+      );
+      if (ok) {
+        d.certNro = siguiente;
+        certPropuesto = siguiente;
+        if (elCert) {
+          elCert.value = siguiente;
+          if (!elCert.dataset.original) elCert.dataset.original = siguiente;
+        }
+        return true;
+      }
+    }
+  }
+  avisar(`No permitido: el Nro. de Certificado ${d.certNro} ya pertenece al equipo ${equipoDup}.`, 'error');
+  if (elCert) { elCert.focus(); elCert.select?.(); }
+  return false;
+}
+async function sincronizarCertRemoto() {
+  const elCert = $('[data-k="certNro"]');
+  const antes = elCert ? elCert.value.trim() : '';
+  try {
+    const datos = await fb(NODO);
+    actualizarCorrelativoDesdeDatos(datos);
+  } catch {}
+  if (!cargado && elCert && (!antes || antes === certPropuesto)) aplicarPropuestaCert();
+}
+
 async function nuevo(sinConfirmar) {
   if (!sinConfirmar && !(await confirmarModal('¿Limpiar el formulario y empezar un registro nuevo? También se limpiará el historial de cambios.', 'Nuevo Registro'))) return;
   $$('[data-k]').forEach(e => { e.value = ''; e.dataset.original = ''; });
+  const elCaudal = $('#caudal');
+  if (elCaudal) { elCaudal.value = '0.25 LPM'; elCaudal.dataset.original = '0.25 LPM'; }
   const elEstab = $('#estabilizacion');
   if (elEstab) { elEstab.value = '60 s'; elEstab.dataset.original = '60 s'; }
+  [['fcT', '± 0,18'], ['fcH', '± 0,61'], ['fcP', '± 0,13']].forEach(([k, v]) => {
+    const el = $(`[data-k="${k}"]`);
+    if (el) { el.value = v; el.dataset.original = v; }
+  });
+  aplicarPropuestaCert();
   actualizarBotonesEquipo();
   $$('input[type=radio]').forEach(e => e.checked = false);
   estadoRadio.cumple = ''; estadoRadio.resultado = '';
@@ -932,7 +1146,7 @@ async function nuevo(sinConfirmar) {
   render();
   renderHistory();
   mostrarClimaInfo();
-  if (!sinConfirmar) avisar('Formulario e historial de cambios limpiados.', 'info');
+  if (!sinConfirmar) { sincronizarCertRemoto(); avisar('Formulario e historial de cambios limpiados.', 'info'); }
 }
 
 /* ---------- Firebase (API REST) ---------- */
@@ -1451,8 +1665,16 @@ function completarLecturasConCero() {
   S.lect.forEach((b, i) => {
     const tieneComp = Boolean(String(b.comp ?? '').trim());
     if (!tieneComp) return;
-    const valDef = valorPorDefectoLectura(b.comp);
+    const rawRes = S.verif[i]?.res;
+    const baseDef = valorPorDefectoLectura(b.comp);
+    const valPorRes = formatearSegunResolucion(baseDef, rawRes);
     (b.filas || []).forEach((f, j) => {
+      let valDef = valPorRes;
+      if ((!rawRes || !(num(rawRes) > 0)) && /[.,]\d+/.test(String(f.pat ?? ''))) {
+        const mDec = String(f.pat).match(/[.,](\d+)/);
+        const sep = String(f.pat).includes(',') ? ',' : '.';
+        valDef = num(baseDef).toFixed(mDec[1].length).replace('.', sep);
+      }
       (f.v || []).forEach((v, n) => {
         if (String(v ?? '').trim() === '') {
           f.v[n] = valDef;
@@ -1464,6 +1686,46 @@ function completarLecturasConCero() {
   });
   return huboCambios;
 }
+function rellenarLecturasConPatron() {
+  const rad = $('input[name="resultado"][value="Conforme"]');
+  if (rad && !rad.checked) {
+    rad.checked = true;
+    const prev = estadoRadio.resultado || '';
+    estadoRadio.resultado = 'Conforme';
+    if (prev !== '' && prev !== 'Conforme') recordChange('resultado', prev, 'Conforme');
+  }
+  let filasRellenadas = 0;
+  S.lect.forEach((b, i) => {
+    const rawRes = String(S.verif[i]?.res ?? '').trim();
+    const resNum = num(rawRes);
+    const mDecRes = rawRes.match(/[.,](\d+)/);
+    const decRes = mDecRes ? mDecRes[1].length : 0;
+    (b.filas || []).forEach((f, j) => {
+      const rawPat = String(f.pat ?? '').trim();
+      const pNum = num(rawPat);
+      if (rawPat === '' || isNaN(pNum)) return;
+      const mDecPat = rawPat.match(/[.,](\d+)/);
+      const decPat = mDecPat ? mDecPat[1].length : 0;
+      const dec = Math.max(decPat, (rawRes !== '' && resNum > 0) ? decRes : 0);
+      const step = (rawRes !== '' && resNum > 0) ? resNum : (1 / Math.pow(10, decPat));
+      const sep = rawPat.includes(',') ? ',' : (rawRes.includes(',') && !rawPat.includes('.') ? ',' : '.');
+      const esCero = Math.abs(pNum) < 1e-12;
+      for (let n = 1; n < (f.v || []).length; n += 2) {
+        const delta = esCero ? 0 : (Math.floor(Math.random() * 3) - 1) * step;
+        let valNum = esCero ? 0 : (pNum + delta);
+        if (pNum >= 0 && valNum < 0) valNum = 0;
+        const valStr = dec === 0
+          ? String(Math.round(valNum))
+          : valNum.toFixed(dec).replace('.', sep);
+        f.v[n] = valStr;
+        actualizarInputDOM(`lect|${i}|f${j}|v${n}`, valStr, true);
+      }
+      filasRellenadas++;
+    });
+  });
+  if (filasRellenadas > 0) avisar(`Lecturas L1–L10 rellenadas con ±1 respecto al patrón (${filasRellenadas} fila(s)).`);
+  else avisar('Indique primero un Patrón numérico en la tabla de Lecturas.', 'warn');
+}
 async function guardar() {
   const d0 = recolectar();
   if (!d0.nroRecepcion.trim()) { avisar('Escriba el Nro. de Recepción antes de guardar.', 'error'); return; }
@@ -1473,6 +1735,8 @@ async function guardar() {
   const k = claveCal(d), b = $('#btnGuardar'), txt = b.innerHTML;
   b.disabled = true; b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando…';
   try {
+    const certUnicoOk = await verificarCertUnico(d, k, { autoAsignarSiNuevo: true });
+    if (!certUnicoOk) return;
     const ex = await fb(`${NODO}/${k}`);
     if (ex && k !== cargado && !(await confirmarModal(`Ya existe un registro para la recepción ${d.nroRecepcion} con serial ${d.serial}.\n¿Desea sobrescribirlo?`, 'Registro existente'))) return;
     let cambios = [], tipo = 'Creación', motivo = '';
@@ -1492,6 +1756,7 @@ async function guardar() {
     catch (e) { throw new Error('No se pudo registrar el historial, por eso no se guardó el cambio. ' + e.message); }
     d.guardadoEn = ahora; d.guardadoPor = usuario;
     await fb(`${NODO}/${k}`, { metodo: 'PUT', cuerpo: d });
+    confirmarCertUsado();
     cargado = k; avisar(tipo === 'Creación' ? `Calibración ${d.nroRecepcion} / ${d.serial} guardada.` : `Cambios guardados y registrados en el historial (${cambios.length}).`);
   } catch (e) { avisar('No se pudo guardar: ' + e.message, 'error'); }
   finally { b.disabled = false; b.innerHTML = txt; }
@@ -1549,45 +1814,182 @@ function aplicar(d) {
     return { comp: b.comp || '', filas: Array.from({ length: nFilas }, (_, j) => { const x = f[j] || {}, v = lista(x.v);
       return { pat: x.pat || '', v: Array.from({ length: 20 }, (_, n) => v[n] ?? '') }; }) }; });
   if (!$('#estabilizacion').value.trim()) $('#estabilizacion').value = '60 s';
+  const elCaudal = $('#caudal');
+  if (elCaudal) {
+    const cRaw = String(d.caudal ?? '').trim();
+    if (!cRaw) {
+      elCaudal.value = '0.25 LPM';
+    } else {
+      if (![...elCaudal.options].some(o => o.value === cRaw)) {
+        const opt = document.createElement('option');
+        opt.value = cRaw; opt.textContent = cRaw;
+        elCaudal.appendChild(opt);
+      }
+      elCaudal.value = cRaw;
+    }
+  }
   actualizarBotonesEquipo();
   liveHistory = Array.isArray(d.historialTiempoReal) ? d.historialTiempoReal : [];
   saveLiveHistory();
   render();
   renderHistory();
 }
+async function buscarEnNodo(nodo, rawQuery) {
+  const qRaw = String(rawQuery || '').trim(), enc = encodeURIComponent;
+  if (!qRaw) {
+    const datos = await fb(nodo, { params: `?orderBy=${enc('"$key"')}&limitToLast=20` });
+    return Object.keys(datos || {}).sort().reverse().map(k => ({ k, d: datos[k] || {} }));
+  }
+  const t = clave(qRaw), qUp = qRaw.toUpperCase();
+  const tSinCeros = /^\d+$/.test(t) ? t.replace(/^0+/, '') : '';
+  const llavesObj = await fb(nodo, { params: '?shallow=true' });
+  const puntuadas = [];
+  Object.keys(llavesObj || {}).forEach(k => {
+    const kUp = k.toUpperCase(), base = kUp.split('__')[0];
+    let pts = 0;
+    if (kUp === t || base === t) pts = 4;
+    else if (base.endsWith('-' + t) || base.endsWith('_' + t) || kUp.endsWith('-' + t) || kUp.endsWith('_' + t) || kUp.endsWith(t)) pts = 3;
+    else if (kUp.includes(t)) pts = 2;
+    else if (tSinCeros && (base.endsWith('-' + tSinCeros) || base.endsWith('_' + tSinCeros) || kUp.endsWith('-' + tSinCeros) || kUp.endsWith('_' + tSinCeros))) pts = 1;
+    if (pts > 0) puntuadas.push({ k, pts });
+  });
+  if (puntuadas.length) {
+    puntuadas.sort((a, b) => (b.pts - a.pts) || b.k.localeCompare(a.k));
+    const top = puntuadas.slice(0, 30);
+    const res = await Promise.all(top.map(async ({ k }) => ({ k, d: (await fb(`${nodo}/${k}`)) || null })));
+    return res.filter(x => x.d);
+  }
+  // Respaldo: buscar por cliente, serial, marca o modelo en los últimos 200 registros
+  const recientes = await fb(nodo, { params: `?orderBy=${enc('"$key"')}&limitToLast=200` });
+  return Object.keys(recientes || {}).sort().reverse()
+    .map(k => ({ k, d: recientes[k] || {} }))
+    .filter(({ k, d }) => [k, d.nroRecepcion, d.cliente, d.serial, d.marca, d.modelo]
+      .some(v => String(v || '').toUpperCase().includes(qUp)))
+    .slice(0, 30);
+}
+
 function abrirBuscador() { $('#modalBuscar').classList.remove('hidden'); $('#buscarNro').value = ''; $('#buscarNro').focus(); ejecutarBusqueda(); }
 function cerrarBuscador() { $('#modalBuscar').classList.add('hidden'); }
 async function ejecutarBusqueda() {
-  const cont = $('#resultadosBusqueda'), t = clave($('#buscarNro').value), enc = encodeURIComponent;
+  const cont = $('#resultadosBusqueda');
+  const qRaw = String($('#buscarNro').value || '').trim();
   cont.innerHTML = '<p class="text-slate-500 p-2"><i class="fa-solid fa-spinner fa-spin"></i> Buscando…</p>';
-  let p = `?orderBy=${enc('"$key"')}`;
-  p += t ? `&startAt=${enc(JSON.stringify(t))}&endAt=${enc(JSON.stringify(t + '\uf8ff'))}&limitToFirst=30` : '&limitToLast=20';
   try {
-    const datos = await fb(NODO, { params: p });
-    const ks = Object.keys(datos || {}).sort(); if (!t) ks.reverse();
-    cont.innerHTML = ks.length ? '' : '<p class="text-slate-500 p-2">No se encontraron registros.</p>';
-    ks.forEach(k => {
-      const d = datos[k] || {}, b = document.createElement('button');
-      b.type = 'button'; b.className = 'w-full text-left p-2 mb-1 border border-slate-200 rounded hover:bg-blue-50 hover:border-blue-300 transition';
-      b.innerHTML = `<div class="font-mono font-bold text-slate-800">${esc(d.nroRecepcion || k)} · ${esc(d.serial || 'sin serial')}</div><div class="text-slate-500">${esc([d.cliente, [d.marca, d.modelo].filter(Boolean).join(' '), d.resultado].filter(Boolean).join('  ·  '))}</div>`;
-      b.onclick = async () => {
-        try { const x = await fb(`${NODO}/${k}`); if (!x) return avisar('El registro ya no existe.', 'error'); aplicar(x); cargado = k; cerrarBuscador(); avisar('Registro cargado.'); }
-        catch (e) { avisar('No se pudo cargar: ' + e.message, 'error'); }
+    const enc = encodeURIComponent;
+    let resultados = [];
+    if (!qRaw) {
+      const datos = await fb(NODO, { params: `?orderBy=${enc('"$key"')}&limitToLast=200` });
+      resultados = Object.keys(datos || {}).sort().reverse().map(k => ({ k, d: datos[k] || {} }));
+    } else {
+      const t = clave(qRaw), qUp = qRaw.toUpperCase();
+      const tSinCeros = /^\d+$/.test(t) ? t.replace(/^0+/, '') : '';
+      const llavesObj = await fb(NODO, { params: '?shallow=true' });
+      const puntuadas = [];
+      Object.keys(llavesObj || {}).forEach(k => {
+        const kUp = k.toUpperCase(), base = kUp.split('__')[0];
+        let pts = 0;
+        if (kUp === t || base === t) pts = 4;
+        else if (base.endsWith('-' + t) || base.endsWith('_' + t) || kUp.endsWith('-' + t) || kUp.endsWith('_' + t) || kUp.endsWith(t)) pts = 3;
+        else if (kUp.includes(t)) pts = 2;
+        else if (tSinCeros && (base.endsWith('-' + tSinCeros) || base.endsWith('_' + tSinCeros) || kUp.endsWith('-' + tSinCeros) || kUp.endsWith('_' + tSinCeros))) pts = 1;
+        if (pts > 0) puntuadas.push({ k, pts });
+      });
+      if (puntuadas.length) {
+        puntuadas.sort((a, b) => (b.pts - a.pts) || b.k.localeCompare(a.k));
+        const top = puntuadas.slice(0, 150);
+        const res = await Promise.all(top.map(async ({ k }) => ({ k, d: (await fb(`${NODO}/${k}`)) || null })));
+        resultados = res.filter(x => x.d);
+      } else {
+        const recientes = await fb(NODO, { params: `?orderBy=${enc('"$key"')}&limitToLast=200` });
+        resultados = Object.keys(recientes || {}).sort().reverse()
+          .map(k => ({ k, d: recientes[k] || {} }))
+          .filter(({ k, d }) => [k, d.nroRecepcion, d.cliente, d.serial, d.marca, d.modelo]
+            .some(v => String(v || '').toUpperCase().includes(qUp)));
+      }
+    }
+
+    const grupos = new Map();
+    resultados.forEach(item => {
+      const nro = (item.d.nroRecepcion || String(item.k).split('__')[0] || item.k).trim();
+      const gKey = clave(nro) || item.k;
+      if (!grupos.has(gKey)) grupos.set(gKey, { nro, cliente: '', fecha: '', items: [] });
+      const g = grupos.get(gKey);
+      if (!g.cliente && item.d.cliente) g.cliente = item.d.cliente;
+      if (!g.fecha && item.d.certFecha) g.fecha = item.d.certFecha;
+      g.items.push(item);
+    });
+
+    const listaGrupos = [...grupos.values()].sort((a, b) => b.nro.localeCompare(a.nro)).slice(0, 30);
+    cont.innerHTML = listaGrupos.length ? '' : '<p class="text-slate-500 p-2">No se encontraron registros.</p>';
+    listaGrupos.forEach(g => {
+      const wrap = document.createElement('div');
+      wrap.className = 'mb-1';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w-full text-left p-2 border border-slate-200 rounded hover:bg-blue-50 hover:border-blue-300 transition';
+      b.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-mono font-bold text-slate-800">${esc(g.nro)}</span><span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">${g.items.length} equipo(s)</span></div><div class="text-slate-500">${esc([g.cliente || 'Sin cliente', g.fecha || ''].filter(Boolean).join('  ·  '))}</div>`;
+
+      const sub = document.createElement('div');
+      sub.className = 'hidden pl-3 mt-1 space-y-1 border-l-2 border-blue-200 ml-2';
+      const cargarItem = async k => {
+        try {
+          const x = await fb(`${NODO}/${k}`);
+          if (!x) return avisar('El registro ya no existe.', 'error');
+          aplicar(x); cargado = k; cerrarBuscador(); avisar('Registro cargado.');
+        } catch (e) { avisar('No se pudo cargar: ' + e.message, 'error'); }
       };
-      cont.appendChild(b);
+
+      if (g.items.length === 1) {
+        b.onclick = () => cargarItem(g.items[0].k);
+      } else {
+        b.onclick = () => sub.classList.toggle('hidden');
+        g.items.sort((a, b) => String(a.d.serial || a.k).localeCompare(String(b.d.serial || b.k))).forEach(({ k, d }) => {
+          const bi = document.createElement('button');
+          bi.type = 'button';
+          bi.className = 'w-full text-left p-1.5 border border-slate-200 rounded bg-slate-50 hover:bg-blue-100 hover:border-blue-300 transition';
+          bi.innerHTML = `<div class="font-mono font-semibold text-slate-800">${esc(d.serial || 'sin serial')}</div><div class="text-slate-500">${esc([[d.marca, d.modelo].filter(Boolean).join(' '), d.resultado, d.certNro].filter(Boolean).join('  ·  '))}</div>`;
+          bi.onclick = () => cargarItem(k);
+          sub.appendChild(bi);
+        });
+      }
+      wrap.appendChild(b);
+      if (g.items.length > 1) wrap.appendChild(sub);
+      cont.appendChild(wrap);
     });
   } catch (e) { cont.innerHTML = `<p class="text-red-600 p-2">Error en la búsqueda: ${esc(e.message)}</p>`; }
 }
 
-/* ---------- Traer datos del equipo desde la recepción (FT-01) ---------- */
-async function traerRecepcion() {
-  const nro = $('#nroRecepcion').value;
-  if (!nro.trim()) return avisar('Escriba primero el Nro. de Recepción.', 'error');
+/* ---------- Buscar y traer datos del equipo desde la recepción (FT-01) ---------- */
+function abrirBuscadorRecepciones() {
+  $('#modalBuscarRecepcion').classList.remove('hidden');
+  $('#buscarNroRecepcion').value = '';
+  $('#buscarNroRecepcion').focus();
+  ejecutarBusquedaRecepciones();
+}
+function cerrarBuscadorRecepciones() { $('#modalBuscarRecepcion').classList.add('hidden'); }
+async function ejecutarBusquedaRecepciones() {
+  const cont = $('#resultadosBusquedaRecepciones');
+  cont.innerHTML = '<p class="text-slate-500 p-2"><i class="fa-solid fa-spinner fa-spin"></i> Buscando…</p>';
   try {
-    const r = await fb(`${NODO_RECEPCIONES}/${clave(nro)}`);
-    if (!r) return avisar('No existe una recepción con ese número.', 'error');
+    const resultados = await buscarEnNodo(NODO_RECEPCIONES, $('#buscarNroRecepcion').value);
+    cont.innerHTML = resultados.length ? '' : '<p class="text-slate-500 p-2">No se encontraron recepciones.</p>';
+    resultados.forEach(({ k, d }) => {
+      const nItems = lista(d.itemsData).length;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'w-full text-left p-2 mb-1 border border-slate-200 rounded hover:bg-emerald-50 hover:border-emerald-300 transition';
+      b.innerHTML = `<div class="font-mono font-bold text-slate-800">${esc(d.nroRecepcion || k)}</div><div class="text-slate-500">${esc([d.cliente || 'Sin cliente', d.fechaRecepcion || '', nItems + ' ítem(s)'].filter(Boolean).join('  ·  '))}</div>`;
+      b.onclick = () => cargarDesdeRecepcion(k);
+      cont.appendChild(b);
+    });
+  } catch (e) { cont.innerHTML = `<p class="text-red-600 p-2">Error en la búsqueda: ${esc(e.message)}</p>`; }
+}
+async function cargarDesdeRecepcion(k) {
+  try {
+    const r = await fb(`${NODO_RECEPCIONES}/${k}`);
+    if (!r) return avisar('La recepción ya no existe.', 'error');
     const items = lista(r.itemsData);
     if (!items.length) return avisar('La recepción no tiene equipos.', 'error');
+    cerrarBuscadorRecepciones();
     let it = items[0];
     if (items.length > 1) {
       const resp = await preguntarModal('La recepción tiene varios equipos. Escriba el número del que va a calibrar:\n\n' +
@@ -1597,8 +1999,8 @@ async function traerRecepcion() {
       it = items[n - 1];
     }
     const antes = aplanar(recolectar());
-    const set = (k, v) => { const e = $(`[data-k="${k}"]`); if (e && v) e.value = v; };
-    set('cliente', r.cliente); set('marca', it.marca); set('modelo', it.modelo); set('serial', it.serial);
+    const set = (campo, v) => { const e = $(`[data-k="${campo}"]`); if (e && v) e.value = v; };
+    set('nroRecepcion', r.nroRecepcion || k); set('cliente', r.cliente); set('marca', it.marca); set('modelo', it.modelo); set('serial', it.serial);
     const comps = ordenarListaGases(lista(it.componentes).filter(Boolean));
     while (S.alarmas.length < comps.length) S.alarmas.push(vacioA());
     while (S.verif.length < comps.length) S.verif.push(vacioV());
@@ -1615,10 +2017,12 @@ async function traerRecepcion() {
         S.verif[i].comp = preset.comp;
         S.verif[i].uni = preset.uni;
         S.lect[i].comp = preset.comp;
+        aplicarPatronesLect(i, preset.comp);
       } else {
         S.alarmas[i].comp = c;
         S.verif[i].comp = c;
         S.lect[i].comp = c;
+        aplicarPatronesLect(i, c);
       }
     });
     render();
@@ -1957,10 +2361,14 @@ const nombreBase = d => `RO-SGL-7.8-FT-03_${(d.nroRecepcion || 'Calibracion').tr
 
 async function exportarExcel() {
   try {
+    const dActual = recolectar();
+    const kActual = cargado || (dActual.nroRecepcion.trim() && dActual.serial.trim() ? claveCal(dActual) : '');
+    if (!(await verificarCertUnico(dActual, kActual, { tolerarOffline: true }))) return;
     const { wb, d } = await armarLibro();
     const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = nombreBase(d) + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    confirmarCertUsado();
   } catch (e) { avisar('No se pudo generar el Excel: ' + e.message, 'error'); }
 }
 
@@ -2324,6 +2732,7 @@ async function exportarExcel() {
             const orientacion = h => (h.pageSetup && h.pageSetup.orientation === 'landscape') ? 'landscape' : 'portrait';
             const pdf = new jsPDF({ orientation: orientacion(libro.hojas[0]), unit: 'pt', format: 'a4', compress: true });
             pdf.setProperties({ title: nombre.replace(/\.pdf$/i, ''), subject: 'RO-SGL-7.8-FT-03 Registro de Datos de Calibración Detectores de Gases', creator: 'RO-SGL-7.8-FT-03' });
+            if (typeof pdf.viewerPreferences === 'function') pdf.viewerPreferences({ Duplex: 'DuplexFlipLongEdge' });
             for (let i = 0; i < libro.hojas.length; i++) {
                 const o = orientacion(libro.hojas[i]);
                 if (i > 0) pdf.addPage('a4', o);
@@ -2349,14 +2758,22 @@ async function exportarExcel() {
         }
         async function exportarPDF() {
             return tareaPDF('button[onclick="exportarPDF()"]', async () => {
+                const dActual = recolectar();
+                const kActual = cargado || (dActual.nroRecepcion.trim() && dActual.serial.trim() ? claveCal(dActual) : '');
+                if (!(await verificarCertUnico(dActual, kActual, { tolerarOffline: true }))) return;
                 const { pdf, nombre } = await construirPDF();
                 pdf.save(nombre);
+                confirmarCertUsado();
             });
         }
         /** Abre el cuadro de impresión del navegador con el mismo PDF (si el navegador lo bloquea, lo abre en otra pestaña). */
         async function imprimirPDF() {
             return tareaPDF('button[onclick="imprimirPDF()"]', async () => {
+                const dActual = recolectar();
+                const kActual = cargado || (dActual.nroRecepcion.trim() && dActual.serial.trim() ? claveCal(dActual) : '');
+                if (!(await verificarCertUnico(dActual, kActual, { tolerarOffline: true }))) return;
                 const { pdf } = await construirPDF();
+                confirmarCertUsado();
                 const url = URL.createObjectURL(pdf.output('blob'));
                 const f = document.createElement('iframe');
                 f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
@@ -2433,7 +2850,22 @@ async function tomarClima(dest) {
 
 loadLiveHistory();
 inicializarEventosAuditoriaEnVivo();
-nuevo(true).then(() => renderHistory());
+nuevo(true).then(() => { renderHistory(); sincronizarCertRemoto(); });
+const resincronizarCertSiSinTocar = () => {
+  const elCert = $('[data-k="certNro"]');
+  if (!document.hidden && !cargado && elCert && elCert.value.trim() === certPropuesto) sincronizarCertRemoto();
+};
+window.addEventListener('focus', resincronizarCertSiSinTocar);
+document.addEventListener('visibilitychange', resincronizarCertSiSinTocar);
+const elCertInput = $('[data-k="certNro"]');
+if (elCertInput) {
+  elCertInput.addEventListener('change', async () => {
+    const dActual = recolectar();
+    if (!normalizarCert(dActual.certNro)) return;
+    const kActual = cargado || (dActual.nroRecepcion.trim() && dActual.serial.trim() ? claveCal(dActual) : '');
+    await verificarCertUnico(dActual, kActual, { tolerarOffline: true });
+  });
+}
 </script>
 </body>
 </html>
