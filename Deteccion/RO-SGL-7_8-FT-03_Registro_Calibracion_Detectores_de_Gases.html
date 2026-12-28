@@ -1697,6 +1697,8 @@ function rellenarLecturasConPatron(e) {
   }
   let filasRellenadas = 0;
   S.lect.forEach((b, i) => {
+    const compUp = String(b.comp || S.verif[i]?.comp || S.alarmas[i]?.comp || '').trim().toUpperCase();
+    const esO2 = compUp === 'O2';
     const rawRes = String(S.verif[i]?.res ?? '').trim();
     const resNum = num(rawRes);
     const mDecRes = rawRes.match(/[.,](\d+)/);
@@ -1711,7 +1713,18 @@ function rellenarLecturasConPatron(e) {
       const step = (rawRes !== '' && resNum > 0) ? resNum : (1 / Math.pow(10, decPat));
       const sep = rawPat.includes(',') ? ',' : (rawRes.includes(',') && !rawPat.includes('.') ? ',' : '.');
       const esCero = Math.abs(pNum) < 1e-12;
+      const esO2Ref = esO2 && Math.abs(pNum - 20.9) < 0.05;
+      const valAire = esO2 ? '20.9' : '0';
+      for (let n = 0; n < (f.v || []).length; n += 2) {
+        f.v[n] = valAire;
+        actualizarInputDOM(`lect|${i}|f${j}|v${n}`, valAire, true);
+      }
       for (let n = 1; n < (f.v || []).length; n += 2) {
+        if (esO2Ref) {
+          f.v[n] = '20.9';
+          actualizarInputDOM(`lect|${i}|f${j}|v${n}`, '20.9', true);
+          continue;
+        }
         let pasos = 0;
         if (!esCero) {
           if (Math.random() < 0.2) {
