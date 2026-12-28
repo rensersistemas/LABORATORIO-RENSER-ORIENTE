@@ -190,12 +190,32 @@
       --><span id="climaInfo" class="basis-full text-[11px] text-slate-500"></span>
     </div>
     <div class="tabla-scroll"><table class="w-full border-collapse text-[11px]">
-      <thead><tr><th class="border border-slate-400 p-1.5"></th><th class="border border-slate-400">Temperatura (°C)</th><th class="border border-slate-400">Humedad Rel. (%)</th><th class="border border-slate-400">Presión Atm. (hPa)</th></tr></thead>
+      <thead><tr><th class="border border-slate-400 p-1.5"></th><th class="border border-slate-400">Temperatura (°C)</th><th class="border border-slate-400">Humedad Rel. (% HR)</th><th class="border border-slate-400">Presión Atm. (hPa)</th></tr></thead>
       <tbody>
-        <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Inicial</td><td class="border border-slate-300 p-1"><input data-k="tIni" class="c"></td><td class="border border-slate-300 p-1"><input data-k="hIni" class="c"></td><td class="border border-slate-300 p-1"><input data-k="pIni" class="c"></td></tr>
-        <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Final</td><td class="border border-slate-300 p-1"><input data-k="tFin" class="c"></td><td class="border border-slate-300 p-1"><input data-k="hFin" class="c"></td><td class="border border-slate-300 p-1"><input data-k="pFin" class="c"></td></tr>
-        <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Factor de corrección</td><td class="border border-slate-300 p-1"><input data-k="fcT" class="c" value="± 0,18"></td><td class="border border-slate-300 p-1"><input data-k="fcH" class="c" value="± 0,61"></td><td class="border border-slate-300 p-1"><input data-k="fcP" class="c" value="± 0,13"></td></tr>
-        <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Incertidumbre del equipo de monitoreo</td><td class="border border-slate-300 p-1"><input data-k="uT" class="c"></td><td class="border border-slate-300 p-1"><input data-k="uH" class="c"></td><td class="border border-slate-300 p-1"><input data-k="uP" class="c"></td></tr>
+        <tr>
+          <td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Inicial</td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="tIni" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">°C</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="hIni" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none whitespace-nowrap">% HR</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="pIni" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">hPa</span></div></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Final</td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="tFin" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">°C</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="hFin" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none whitespace-nowrap">% HR</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="pFin" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">hPa</span></div></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Factor de corrección</td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="fcT" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">°C</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="fcH" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none whitespace-nowrap">% HR</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="fcP" class="c border-0 focus:outline-none"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">hPa</span></div></td>
+        </tr>
+        <tr>
+          <td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Incertidumbre del equipo de monitoreo</td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="uT" class="c border-0 focus:outline-none" value="± 0,18"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">°C</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="uH" class="c border-0 focus:outline-none" value="± 0,61"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none whitespace-nowrap">% HR</span></div></td>
+          <td class="border border-slate-300 p-1"><div class="flex items-center border border-slate-300 rounded overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500"><input data-k="uP" class="c border-0 focus:outline-none" value="± 0,13"><span class="px-1.5 py-1 bg-slate-100 border-l border-slate-200 text-slate-500 font-semibold select-none">hPa</span></div></td>
+        </tr>
         <tr><td class="border border-slate-300 p-1.5 font-semibold bg-slate-50">Condiciones ambientales del método</td><td class="border border-slate-300 p-1.5 text-center">22 °C ± 3 °C (19 a 25)</td><td class="border border-slate-300 p-1.5 text-center">Entre 30 % HR y 70 % HR</td><td class="border border-slate-300 p-1.5 text-center">Presión estable</td></tr>
       </tbody></table></div>
     <div class="mt-3 flex items-center gap-4 font-bold">¿Cumple con el método?
@@ -1129,7 +1149,7 @@ async function nuevo(sinConfirmar) {
   if (elCaudal) { elCaudal.value = '0.25 LPM'; elCaudal.dataset.original = '0.25 LPM'; }
   const elEstab = $('#estabilizacion');
   if (elEstab) { elEstab.value = '60 s'; elEstab.dataset.original = '60 s'; }
-  [['fcT', '± 0,18'], ['fcH', '± 0,61'], ['fcP', '± 0,13']].forEach(([k, v]) => {
+  [['uT', '± 0,18'], ['uH', '± 0,61'], ['uP', '± 0,13']].forEach(([k, v]) => {
     const el = $(`[data-k="${k}"]`);
     if (el) { el.value = v; el.dataset.original = v; }
   });
@@ -2101,7 +2121,16 @@ function rotuloValor(ws, dir, partes) {   // partes: [[rótulo, valor], ...] -> 
   c.value = { richText: runs };
 }
 /** "T:      °C" -> "T: 22,5 °C" (solo si hay dato; si no, queda el texto original de la plantilla). */
-function conUnidad(ws, dir, pref, v, uni) { if (String(v || '').trim()) ws.getCell(dir).value = `${pref} ${String(v).trim()} ${uni}`; }
+function valorConUnidad(v, uni) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  const uEsc = uni.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(uEsc + '$', 'i').test(s) ? s : `${s} ${uni}`;
+}
+function conUnidad(ws, dir, pref, v, uni) {
+  const txt = valorConUnidad(v, uni);
+  if (txt) ws.getCell(dir).value = `${pref} ${txt}`;
+}
 /** Reparte las observaciones en las líneas de la plantilla (la primera comparte renglón con el rótulo). */
 let obsRecortadas = false;
 function observaciones(ws, dirs, texto, lim) {
@@ -2255,11 +2284,11 @@ function llenarHoja1(ws, d) {
     });
   });
 
-  rotuloValor(ws, 'A' + (25 + extraAl), [['Temp. inicial:', d.tIni], ['Temp. final:', d.tFin]]);
-  rotuloValor(ws, 'F' + (25 + extraAl), [['Humedad Rel inicial:', d.hIni], ['Humedad Rel final:', d.hFin]]);
-  rotuloValor(ws, 'M' + (25 + extraAl), [['Presión Atm inicial:', d.pIni], ['Presión Atm final:', d.pFin]]);
-  conUnidad(ws, 'F' + (26 + extraAl), 'T:', d.fcT, '°C'); conUnidad(ws, 'J' + (26 + extraAl), 'HR:', d.fcH, '%'); conUnidad(ws, 'N' + (26 + extraAl), 'P:', d.fcP, 'hPa');
-  conUnidad(ws, 'I' + (27 + extraAl), 'T:', d.uT, '°C'); conUnidad(ws, 'L' + (27 + extraAl), 'HR:', d.uH, '%'); conUnidad(ws, 'P' + (27 + extraAl), 'P:', d.uP, 'hPa');
+  rotuloValor(ws, 'A' + (25 + extraAl), [['Temp. inicial:', valorConUnidad(d.tIni, '°C')], ['Temp. final:', valorConUnidad(d.tFin, '°C')]]);
+  rotuloValor(ws, 'F' + (25 + extraAl), [['Humedad Rel inicial:', valorConUnidad(d.hIni, '% HR')], ['Humedad Rel final:', valorConUnidad(d.hFin, '% HR')]]);
+  rotuloValor(ws, 'M' + (25 + extraAl), [['Presión Atm inicial:', valorConUnidad(d.pIni, 'hPa')], ['Presión Atm final:', valorConUnidad(d.pFin, 'hPa')]]);
+  conUnidad(ws, 'F' + (26 + extraAl), 'T:', d.fcT, '°C'); conUnidad(ws, 'J' + (26 + extraAl), 'HR:', d.fcH, '% HR'); conUnidad(ws, 'N' + (26 + extraAl), 'P:', d.fcP, 'hPa');
+  conUnidad(ws, 'I' + (27 + extraAl), 'T:', d.uT, '°C'); conUnidad(ws, 'L' + (27 + extraAl), 'HR:', d.uH, '% HR'); conUnidad(ws, 'P' + (27 + extraAl), 'P:', d.uP, 'hPa');
   if (d.cumple === 'SI') poner(ws, 'H' + (29 + extraAl), 'X', { horizontal: 'center', vertical: 'middle' });
   if (d.cumple === 'NO') poner(ws, 'J' + (29 + extraAl), 'X', { horizontal: 'center', vertical: 'middle' });
 
